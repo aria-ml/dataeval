@@ -872,8 +872,7 @@ class Metadata(Array, FeatureExtractor):
             target/detection, or one per `source_index` entry when one is given.
 
             A whole :class:`~dataeval.core.StatsResult` — the return of
-            :func:`~dataeval.core.image_stats` or
-            :func:`~dataeval.core.compute_ratios` — may be passed here directly, in
+            :func:`~dataeval.core.image_stats` — may be passed here directly, in
             which case its ``stats`` and ``source_index`` are used and its bookkeeping
             keys ignored.
         class_labels : ArrayLike or None, default None
@@ -3367,12 +3366,7 @@ class Metadata(Array, FeatureExtractor):
                 layout the target carried, so the column was ``Array(Float32,
                 n_classes)`` for a dataset scoring every class — a shape no analysis
                 read and no two vocabularies shared. The column is read down this way
-                whatever layout a target carries, so nothing restores its width —
-                :class:`~dataeval.data.Relabel`'s ``reduce_detection_scores=False``
-                changes the conformed target's layout, not this column's. It does change
-                the numbers read out of it, which are this column's: a coarsening's
-                summed mass rather than the detection's own confidence, and ``0.0``
-                rather than null where the score cannot be read.
+                whatever layout a target carries, so nothing restores its width.
 
             .. versionchanged:: 1.3
                 ``box`` is ``Array(Float64, 4)``, the coordinates as the dataset's
@@ -5969,8 +5963,7 @@ class Metadata(Array, FeatureExtractor):
             length of `source_index` when one is given.
 
             A whole :class:`~dataeval.core.FactorResult` — the return of
-            :func:`~dataeval.core.image_stats`, :func:`~dataeval.core.compute_ratios`,
-            or :func:`~dataeval.core.track_stats` — may be passed here directly, in
+            :func:`~dataeval.core.image_stats` or :func:`~dataeval.core.track_stats` — may be passed here directly, in
             which case its ``stats`` become the factors and its ``source_index``, when
             it carries one, the placement (see `key` below for the alternative
             ``track_stats`` uses). Its bookkeeping keys (``object_count``,

@@ -12,11 +12,8 @@ from dataeval.exceptions import ShapeMismatchError
 from dataeval.types import SourceIndex
 from tests.embeddings.test_embeddings import MockDataset
 
-# These indexing tests intentionally derive bins and ingest legacy ratio results.
-pytestmark = [
-    pytest.mark.filterwarnings("ignore:.*binned automatically:UserWarning"),
-    pytest.mark.filterwarnings("ignore:'compute_ratios' is deprecated:dataeval.exceptions.DeprecatedWarning"),
-]
+# These indexing tests intentionally derive bins.
+pytestmark = pytest.mark.filterwarnings("ignore:.*binned automatically:UserWarning")
 
 # image_stats order for the 3-image / 2-1-3-detection fixture, both levels enabled.
 SOURCE_INDEX_3_IMAGES_6_CROPS = [
@@ -446,9 +443,9 @@ class TestDualKeyIndexing:
                 source_index=[SourceIndex(i, None) for i in range(3)],
             )
 
-    def test_add_factors_from_compute_stats_and_ratios(self, od_dataset_varied_pixels):
-        """Outputs of image_stats and compute_ratios wire into Metadata with values on the right rows."""
-        from dataeval.core import compute_ratios, image_stats
+    def test_add_factors_from_image_stats_at_each_level(self, od_dataset_varied_pixels):
+        """Outputs of image_stats wire into Metadata with values on the right rows."""
+        from dataeval.core import image_stats
         from dataeval.flags import ImageStats
 
         md = Metadata(od_dataset_varied_pixels)
@@ -485,16 +482,21 @@ class TestDualKeyIndexing:
         )
         mean_both = both_stats["stats"]["mean"]
 
-        # 4. Ratios -> one value per detection
-        ratios = compute_ratios(both_stats)
-        mean_ratio = ratios["stats"]["mean"]
+        # 4. A box statistic relative to its image -> one value per detection
+        rel_stats = image_stats(
+            od_dataset_varied_pixels,
+            stats=ImageStats.DIMENSION_REL_SIZE,
+            per_image=False,
+            per_target=True,
+        )
+        rel_size = rel_stats["stats"]["rel_size"]
 
         # Guard the guard: if every mean were equal, a misaligned column would still "pass".
         assert len(set(np.round(mean_both, 6))) == 9
 
         md.add_factors({"unit_mean": mean_img}, level="unit")
         md.add_factors({"target_width": width_tgt}, level="instance")
-        md.add_factors({"target_mean_ratio": mean_ratio}, level="instance")
+        md.add_factors({"target_rel_size": rel_size}, level="instance")
         # The two-level array is placed by its source index, splitting into one factor
         # per level rather than sharing a column.
         md.add_factors({"mean": mean_both}, source_index=both_stats.get("source_index", []))
@@ -502,7 +504,7 @@ class TestDualKeyIndexing:
         info = md.factor_info
         assert info["unit_mean"].level == "unit"
         assert info["target_width"].level == "instance"
-        assert info["target_mean_ratio"].level == "instance"
+        assert info["target_rel_size"].level == "instance"
         # The generated name collides with the pre-existing factor above, so the
         # split's unit half lands under the deduplicated name.
         assert info["unit_mean_added"].level == "unit"
@@ -515,7 +517,7 @@ class TestDualKeyIndexing:
 
         assert md.rows_at("unit")["unit_mean"].to_numpy() == pytest.approx(mean_img)
         assert md.rows_at("instance")["target_width"].to_numpy() == pytest.approx(width_tgt)
-        assert md.rows_at("instance")["target_mean_ratio"].to_numpy() == pytest.approx(mean_ratio)
+        assert md.rows_at("instance")["target_rel_size"].to_numpy() == pytest.approx(rel_size)
 
     def test_backward_compatibility_image_indices(self, od_dataset_with_metadata):
         """Test that item_indices maps targets back to source items."""

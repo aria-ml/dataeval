@@ -370,7 +370,7 @@ class TestThroughImageStats:
         image = np.zeros((3, 10, 10), dtype=np.uint8)
         image[:, :5, :5] = 255
         stats, details, index = run([image], boxes=[[(0, 0, 5, 5), (5, 5, 10, 10)]])
-        assert [s.target for s in index] == [None, 0, 1]
+        assert [s.key for s in index] == [None, 0, 1]
         assert stats["saturated_fraction"].tolist() == pytest.approx([0.25, 1.0, 0.0])
         assert details["saturated_status"].tolist() == ["ok", "ok", "ok"]
         assert set(details) == DETAILS
@@ -379,7 +379,7 @@ class TestThroughImageStats:
         image = np.zeros((3, 10, 10), dtype=np.uint8)
         image[:, :5, :5] = 255
         stats, details, index = run([image], boxes=[[(0, 0, 5, 5)]], per_background=True)
-        assert [s.target for s in index] == [None, 0]
+        assert [s.key for s in index] == [None, 0]
         assert stats["background_saturated_fraction"][0] == 0.0  # the clipped box is outside the background
         assert np.isnan(stats["background_saturated_fraction"][1])
         assert details["background_saturated_status"].tolist() == ["ok", "not_applicable"]

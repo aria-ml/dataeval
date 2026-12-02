@@ -9,7 +9,6 @@ import pytest
 from dataeval import Metadata
 from dataeval._metadata._columns import binned
 from dataeval.core import FactorResult, image_stats
-from dataeval.core._compute_ratios import compute_ratios
 from dataeval.core._label_stats import label_stats
 from dataeval.data import unzip_dataset
 from dataeval.exceptions import ShapeMismatchError
@@ -20,7 +19,6 @@ from tests.embeddings.test_embeddings import MockDataset
 # These schema tests intentionally derive bins and retain legacy statistics compatibility coverage.
 pytestmark = [
     pytest.mark.filterwarnings("ignore:.*binned automatically:UserWarning"),
-    pytest.mark.filterwarnings("ignore:'compute_ratios' is deprecated:dataeval.exceptions.DeprecatedWarning"),
 ]
 
 
@@ -121,10 +119,8 @@ class TestMetadata:
             per_image=False,
             per_target=True,
         )
-        ratiostats = compute_ratios(imgstats, target_stats_output=boxstats)
         assert len(imgstats.get("source_index", [])) == 10
         assert len(boxstats.get("source_index", [])) == 16
-        assert len(ratiostats.get("source_index", [])) == 16
 
     def test_add_factors_preserves_existing_factor_info(self):
         """Regression: add_factors after factor_info should not drop existing factors."""

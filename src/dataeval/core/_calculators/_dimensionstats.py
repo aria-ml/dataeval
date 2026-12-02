@@ -172,7 +172,7 @@ class DimensionStatCalculator(Calculator[ImageStats]):
         return [self._relative(self._distance_center()[0], np.hypot(width, height) / 2)]
 
     def _rel_distance_edge(self) -> list[float]:
-        # Divide by the dimension of whichever edge is nearest, as compute_ratios does:
+        # Divide by the dimension of whichever edge is nearest:
         # a box near the left or right edge reads against the width, one near the top or
         # bottom against the height.
         if not self.is_spatial:

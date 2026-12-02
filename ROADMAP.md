@@ -221,8 +221,9 @@ frame.
   behavior change, including calls that now raise and results whose numbers moved.
 - **Deprecated:** `compute_stats` is renamed `image_stats` and `ClassFilter` gives way to
   `Filter`; the old names remain until v2.0, as do `label_parity`'s `num_classes` argument
-  and its calls without groups or `assume_independent=True`. `compute_ratios` and the
-  `SourceIndex.target` spelling (now `SourceIndex.key`) are removed in v1.3.0.
+  and its calls without groups or `assume_independent=True`. `compute_ratios`, the
+  `SourceIndex.target` spelling (now `SourceIndex.key`) and `Relabel`'s `reduce_detection_scores`
+  are removed in v1.3.0.
 - **Announced:** `Duplicates` warns that its image `hash_radius` default changes from 0.
   The default itself changes in v2.0.
 

@@ -486,8 +486,7 @@ statistical and computational.
   - Evidence basis
   - Validation evidence
   - Contraindications
-- - {func}`.image_stats`, {func}`.combine_stats_results`,
-    {func}`.compute_ratios`
+- - {func}`.image_stats`, {func}`.combine_stats_results`
   - Image statistics vocabulary. See
     [Statistic families](../concepts/ImageStatistics.md#statistic-families).
   - Cross-checked (skew, kurtosis, and entropy verified against SciPy in CI)
