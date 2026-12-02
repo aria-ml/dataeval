@@ -39,7 +39,8 @@ v1.1
     reads a whole dataset. An experimental `Embeddings.compute_multi` computes several
     extractors' embeddings from one read of a dataset, and an experimental `TorchLayers` reads several layers of one
     torch model in one forward pass for it. An experimental `noise_pca` estimates each channel's noise from the
-    covariance of its 7x7 patches.
+    covariance of its 7x7 patches. What v1.2 deprecated for removal in v1.3 is removed: `compute_ratios`,
+    `SourceIndex.target` and `Relabel`'s `reduce_detection_scores`.
 - - [](v1.2.md)
   - v1.1 to v1.2: the removal of everything v1.1 deprecated (metadata level shims, the
     `selection` module, `per_channel` and the renamed preprocessing helpers, the

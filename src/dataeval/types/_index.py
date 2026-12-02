@@ -4,7 +4,6 @@ __all__ = [
     "SourceIndex",
 ]
 
-import warnings
 from typing import Any, NamedTuple, Self, cast, get_args
 
 from dataeval.types._factors import FactorLevel
@@ -14,7 +13,7 @@ from dataeval.types._factors import FactorLevel
 # `SourceIndex` deriving from `NamedTuple` directly. A class deriving from `NamedTuple`
 # may not define `__new__` ("Cannot overwrite NamedTuple attribute __new__") and may not
 # call `super()` in its methods; an ordinary subclass of one may do both, and the
-# `__new__` override below is what keeps the retired ``target=`` spelling constructing.
+# `__new__` override below is what checks `level` on construction.
 class _SourceIndexBase(NamedTuple):
     item: int
     key: int | None
@@ -102,35 +101,17 @@ class SourceIndex(_SourceIndexBase):
         item: int,
         key: int | None = None,
         level: FactorLevel | None = None,
-        *,
-        target: int | None = None,
     ) -> Self:
-        """Construct an address, accepting `target` as the retired spelling of `key`.
+        """Construct an address.
 
         Raises
         ------
-        TypeError
-            When both `key` and `target` are given, which have no resolution between them.
         ValueError
             When `level` is not one of :data:`~dataeval.types.FactorLevel`'s levels. Which
             levels a *dataset* has is checked where the address is used; this catches only
             a value that is not a level at all, which is what the retired third positional
             argument — a channel index — becomes.
-
-        Warns
-        -----
-        DeprecationWarning
-            When `target` is given. It is removed in v1.3.0.
         """
-        if target is not None:
-            if key is not None:
-                raise TypeError("pass one of key= or target=, not both; target= is the retired spelling of key=")
-            warnings.warn(
-                "SourceIndex(target=...) is the retired spelling of SourceIndex(key=...) and is removed in v1.3.0.",
-                DeprecationWarning,
-                stacklevel=2,
-            )
-            key = target
         # `is not None` first so the common address, which states no level, pays one
         # identity check. Constructed once per detection, so the ordering is not incidental.
         if level is not None and level not in _LEVELS:
@@ -187,22 +168,6 @@ class SourceIndex(_SourceIndexBase):
         an item's own row ahead of the rows within it, as every other ordering here does.
         """
         return self.item, -1 if self.key is None else self.key, self.level or ""
-
-    @property
-    def target(self) -> int | None:
-        """Retired alias for :attr:`key`, kept for the v1.2 cycle.
-
-        .. deprecated:: 1.2
-            Use :attr:`key` instead. Removed in v1.3.0.
-        """
-        warnings.warn(
-            "SourceIndex.target is the retired spelling of SourceIndex.key and is removed in v1.3.0. "
-            "The address now names one row at one level, and `key` is the level's own column — "
-            "`target_index` for an instance, `unit_index` for a frame, `track_id` for a track.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        return self.key
 
     def resolve(self, item_level: FactorLevel, label_level: FactorLevel) -> FactorLevel:
         """Name the level this address sits at, against a dataset's own levels.

@@ -79,7 +79,7 @@ class FactorResult(TypedDict, Generic[TFactors]):
         per producer: ``FactorResult[TrackFactors]`` narrows this to the factors
         ``track_stats`` measures, so ``result["stats"]["mean_speed"]`` is checked rather
         than ``Any``. Bare, it defaults to :data:`~dataeval.types.StatsMap`
-        (``Mapping[str, NDArray[Any]]``). ``image_stats`` and ``compute_ratios`` return
+        (``Mapping[str, NDArray[Any]]``). ``image_stats`` returns
         one NumPy array per statistic, object dtype for string-valued ones such as hashes.
     aggregations : tuple[Aggregator, ...], optional
         How these factors roll up to a coarser level, declared by the producer.
@@ -135,7 +135,7 @@ class StatsResult(AddressedResult[TFactors]):
     """
     An :class:`AddressedResult` with image bookkeeping.
 
-    What ``image_stats`` and ``compute_ratios`` return.
+    What ``image_stats`` returns.
 
     Attributes
     ----------
@@ -271,8 +271,7 @@ def require_same_stat_names(
 
     Shared by every place that pairs two stat maps, so the rule and the shape of the report
     stay together. Callers filter the names first where their own pairing tolerates a
-    difference — `compute_ratios` drops the background columns, which legitimately exist on
-    the image side alone.
+    difference.
     """
     only_left = sorted(set(left) - set(right))
     only_right = sorted(set(right) - set(left))

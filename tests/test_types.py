@@ -52,9 +52,9 @@ class TestSourceIndex:
         si = SourceIndex(item=5, key=2)
         assert repr(si) == "SourceIndex(5, 2)"
 
-    def test_source_index_repr_with_explicit_none_target(self):
-        """An explicit null target renders the same as an omitted one."""
-        si = SourceIndex(item=5, target=None)
+    def test_source_index_repr_with_explicit_none_key(self):
+        """An explicit null key renders the same as an omitted one."""
+        si = SourceIndex(item=5, key=None)
         assert repr(si) == "SourceIndex(5)"
 
     def test_source_index_str_item_only(self):
@@ -106,30 +106,7 @@ class TestSourceIndex:
 
 @pytest.mark.required
 class TestSourceIndexIsAnAddress:
-    """`SourceIndex` names one row at one level, and `target` is `key`'s retired spelling."""
-
-    def test_the_target_property_reads_the_key(self):
-        with pytest.warns(DeprecationWarning, match="retired spelling of SourceIndex.key"):
-            assert SourceIndex(3, 7).target == 7
-
-    def test_reading_target_off_an_unkeyed_address_warns_too(self):
-        """It is the spelling that is retired, not the value it happens to return."""
-        with pytest.warns(DeprecationWarning, match="removed in v1.3.0"):
-            assert SourceIndex(3).target is None
-
-    def test_target_constructs_what_key_constructs(self):
-        with pytest.warns(DeprecationWarning, match=r"SourceIndex\(target=\.\.\.\)"):
-            aliased = SourceIndex(item=3, target=7)
-        assert aliased == SourceIndex(item=3, key=7)
-
-    def test_an_explicit_null_target_does_not_warn(self):
-        """Indistinguishable from not passing it, so warning would be noise."""
-        with warnings.catch_warnings(action="error", category=DeprecationWarning):
-            assert SourceIndex(item=3, target=None) == SourceIndex(3)
-
-    def test_both_spellings_together_are_rejected(self):
-        with pytest.raises(TypeError, match="pass one of key= or target="):
-            SourceIndex(3, key=7, target=7)
+    """`SourceIndex` names one row at one level."""
 
     def test_the_named_tuple_machinery_still_works(self):
         si = SourceIndex(3, 7)

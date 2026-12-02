@@ -54,12 +54,6 @@ only in the [API reference](autoapi/dataeval/index.rst).
   - ✔
   - Crops
   - Crops, Groups
-* - {func}`Box-to-image ratio statistics <.compute_ratios>`
-  - Computes the ratio of each box statistic to the same statistic of its image. Deprecated in v1.2 and removed in
-    v1.3. See the [v1.2 migration guide](../migration/v1.2.md) for the replacement
-  -
-  - ✔
-  - Frames
 * - {func}`Clustering <.cluster>`
   - Clusters embeddings with KMeans or HDBSCAN
   - ✔

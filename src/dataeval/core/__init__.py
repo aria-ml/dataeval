@@ -56,7 +56,6 @@ __all__ = [
     "completeness",
     "compute_cluster_stats",
     "compute_neighbors",
-    "compute_ratios",
     "compute_stats",
     "consensus_max",
     "cost_consensus",
@@ -143,7 +142,6 @@ from dataeval.core._bin import is_continuous
 from dataeval.core._clusterer import ClusterResult, ClusterStats, cluster, compute_cluster_stats
 from dataeval.core._combination_scores import ColumnKind, CombinationScoresResult, combination_scores
 from dataeval.core._completeness import CompletenessResult, completeness
-from dataeval.core._compute_ratios import compute_ratios
 from dataeval.core._compute_stats import (
     AddressedResult,
     FactorResult,
