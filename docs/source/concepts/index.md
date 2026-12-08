@@ -160,7 +160,7 @@ What performance a dataset can support.
 :hidden:
 
 PerformanceLimits
-FeasibilityEvidence
+DatasetSufficiency
 :::
 
 :::{list-table}
@@ -169,11 +169,11 @@ FeasibilityEvidence
 :header-rows: 0
 
 - - [](PerformanceLimits.md)
-  - Whether a performance requirement is achievable with the available data, whether a specified model has shown that it
-    is, and when additional similar samples yield diminishing returns.
-- - [](FeasibilityEvidence.md)
-  - How to supply evidence to {class}`.Feasibility`, how each kind of evidence is built and how it becomes a
-    determination.
+  - Whether a performance requirement is out of reach on a dataset or shown reachable: the {class}`.Feasibility`
+    evaluator and the {func}`.ber_mst`, {func}`.ber_knn` and {func}`.uap` functions.
+- - [](DatasetSufficiency.md)
+  - How performance grows with more training data, and when more data of the same kind stops helping: the
+    {class}`.Sufficiency` evaluator.
 
 :::
 

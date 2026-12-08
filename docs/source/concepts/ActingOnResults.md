@@ -26,7 +26,7 @@ The table lists each signal with the first check that its section describes.
 | BER lower bound above the allowance | Whether the representation is the bottleneck | [BER](#ber-upper-and-lower-bounds) |
 | UAP below the requirement | A stronger crop classifier or embedding | [UAP](#uap) |
 | Fitted Sufficiency curve | Whether the ceiling, $1 - c_0$, is below the requirement | [Sufficiency](#sufficiency-learning-curves) |
-| Feasibility determination that is not final | The limitation names the evidence to collect | [Feasibility](FeasibilityEvidence.md#what-to-do-about-a-non-final-determination) |
+| Feasibility determination that is not final | The limitation names the evidence to collect | [Feasibility](PerformanceLimits.md#what-to-do-about-a-non-final-determination) |
 | Drift flag | Characterize the drift before acting | [Drift](#drift-detection-results) |
 | Out-of-distribution flag | Why the sample is distant from the training data | [OOD](#ood-detection-results) |
 | Flagged samples from any evaluator | Which metadata factors set them apart | [Metadata](#diagnosing-findings-with-metadata) |
@@ -719,8 +719,8 @@ within the expected envelope or threatens the estimated performance bounds.
   Duplicates, Outliers, label_errors, and Prioritize
 - [Dataset bias](DatasetBias.md) and [Dataset coverage](DatasetCoverage.md): what the bias and coverage
   diagnostics measure
-- [Performance limits](PerformanceLimits.md): what BER, UAP, and Sufficiency
-  tell you about achievability
+- [Performance limits](PerformanceLimits.md) and [Dataset sufficiency](DatasetSufficiency.md): what BER, UAP,
+  Feasibility, and Sufficiency tell you about achievability
 - [Distribution shift](DistributionShift.md): what drift and OOD detection
   measure and how detectors work
 - [Divergence](Divergence.md): the quantitative distance metric covered in the

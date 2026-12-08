@@ -109,17 +109,20 @@ is capable of producing. See the
 
 ```{important}
 {func}`.ber_knn` and {func}`.ber_mst` apply to **image classification only**.
-For object detection tasks, use {func}`.uap`,
-which extends feasibility analysis by treating ground-truth bounding box crops
-as a classification problem. See the
-[Performance Limits concept page](../concepts/PerformanceLimits.md) for details.
+For object detection tasks, {func}`.uap` scores one classifier on the
+ground-truth bounding box crops. It shows what the classification part of the
+problem can reach, not an upper bound on what a detector can reach. See the
+[Upper-bound average precision](../concepts/PerformanceLimits.md#upper-bound-average-precision) section of the
+Performance limits concept page for details.
 ```
 
 ### Can a model plausibly learn to classify this dataset at all?
 
-Use {func}`.ber_knn` or {func}`.ber_mst` to estimate the Bayes Error Rate (BER), the theoretical
-lower bound on classification error given the data as it is. A high BER means
-the dataset is the limiting factor, not the model architecture.
+Use {func}`.ber_knn` or {func}`.ber_mst` to estimate the Bayes Error Rate (BER), the lowest
+classification error that a model reading one embedding could make. The estimate
+describes the embedding as much as the data. A lower bound above the error the
+requirement allows indicates that, for models that read that embedding, the limit
+lies in the data and the embedding rather than in the model architecture.
 
 ### Can a detector plausibly achieve my mAP requirement on this dataset?
 

@@ -774,6 +774,7 @@ a research frontier.
 - {doc}`Data integrity <DataIntegrity>`,
   {doc}`Dataset bias <DatasetBias>`, {doc}`Dataset coverage <DatasetCoverage>`,
   {doc}`Performance limits <PerformanceLimits>`,
+  {doc}`Dataset sufficiency <DatasetSufficiency>`,
   {doc}`Distribution shift <DistributionShift>`,
   {doc}`Divergence <Divergence>`, {doc}`Clustering <Clustering>`,
   {doc}`Ontology <Ontology>`: the theory behind each feature, with each

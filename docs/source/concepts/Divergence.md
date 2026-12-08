@@ -157,7 +157,7 @@ or a formal test decision.
 
 - [Distribution shift](DistributionShift.md): formal hypothesis tests for
   drift detection
-- [Performance limits](PerformanceLimits.md): BER shares the same estimators
+- [Bayes error rate](PerformanceLimits.md#bayes-error-rate): BER shares the same estimators
   and is the within-dataset analog of HP divergence
 - [Embeddings](Embeddings.md): the feature representation both estimators
   depend on

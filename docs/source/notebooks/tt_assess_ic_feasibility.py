@@ -640,7 +640,7 @@ assert by_source["local_panels", "recall"]["bound"] > 0.90  # 90% lies below it,
 # `observed` is a model's score on the `n` evaluation images. DataEval's two built-in models answer with the
 # highest-scoring category. They find about three quarters of the tanks, but their false positive rates could be as high
 # as 25 to 30% (`knn`) and about 15% (`linear_probe`), so neither can claim the performance target reached.
-# [Feasibility evidence](../concepts/FeasibilityEvidence.md) explains how each bound is built.
+# [Feasibility, BER and UAP methods](../concepts/FeasibilityEvidence.md) explains how each bound is built.
 #
 # In the evidence chart, each row is one source. The dot is its score on the evaluation images and the tick its "at
 # least" number. Sources that are not counted, and the group-based envelope (labeled "group-based ceiling" in the
@@ -675,8 +675,8 @@ dep.plot(tank_result, plot_evidence=True)
 #
 # - [Performance limits](../concepts/PerformanceLimits.md) — Understand the determinations, information scopes and
 #   limitations of `Feasibility`.
-# - [Feasibility evidence](../concepts/FeasibilityEvidence.md) — Learn how each source of bounds is built and what its
-#   columns hold.
+# - [Feasibility, BER and UAP methods](../concepts/FeasibilityEvidence.md) — Learn the rules behind each determination
+#   and how each source of bounds is built.
 # - [Measure dataset sufficiency for image classification](./h2_measure_ic_sufficiency.py) — Project model
 #   performance curves as a function of dataset size.
 

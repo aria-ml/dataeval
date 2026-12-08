@@ -55,8 +55,13 @@ class ClassBalance(Operation):
         How to aggregate repeat factors when image contains multiple classes.
         Only used in 'global' method.
     oversample_factor : float, default=1.0
-        Scaling factor for class repeat factors in 'global' method. Higher values
-        increase oversampling of rare classes.
+        Scaling factor for class repeat factors in 'global' method. A class's repeat
+        factor is the square root of the ratio of ``oversample_factor`` to the share
+        of images that contain the class, and never less than 1. Images are picked in
+        proportion to their repeat factors, so ``oversample_factor`` changes the picks
+        only while it is below the share of some class, where the floor of 1 applies.
+        Below that, a smaller value moves the picks back toward the dataset's own class
+        mix. At the default of 1.0 and above, it has no effect.
     minimize_duplicates : bool, default=False
         If True, use probability scoring to reduce duplicate selections in 'interclass'
         method when sampling with replacement.
