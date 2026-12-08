@@ -1,7 +1,7 @@
 # Documentation style guide
 
 This guide records how DataEval documentation is written. Follow it when you add or change a notebook, a concept page,
-a getting-started page or a docstring.
+a technical page, a getting-started page or a docstring.
 
 Each rule says how it is checked. A rule with a named test or session fails the build when you break it. A rule marked
 "review" has no automated check, so a reviewer holds you to it. The last sections list the commands to run before you
@@ -15,7 +15,8 @@ DataEval follows the [Diataxis](https://diataxis.fr) framework. Every page has o
 | ---- | ------- | -------- | ---- |
 | Tutorial | Teaches by working end to end on a realistic dataset. The reader learns by doing. | `docs/source/notebooks` | `tt_<topic>.py` |
 | How-to guide | Solves one task for a reader who already knows what they want. A recipe. | `docs/source/notebooks` | `h2_<task>.py` |
-| Concept page | Explains an idea, the reasoning behind it and its limits. | `docs/source/concepts` | `CamelCase.md` |
+| Concept page | Explains an idea to a reader who is not a specialist: what a tool measures, why it matters, how to read its result and when the result does not hold. | `docs/source/concepts` | `CamelCase.md` |
+| Technical page | Gives the mathematics and the method behind one concept page. | `docs/source/concepts` | `CamelCase.md` |
 | Getting started | Orients a new reader: installation, quickstart, which tool, what data each tool needs. | `docs/source/getting-started` | `kebab-case.md` |
 | API reference | Generated from docstrings. | `src/dataeval` | not applicable |
 | Reference page | A table or list that a reader looks things up in and does not read through, such as the validation evidence of each evaluator. Written by hand and kept in step with the code. It states facts and links to the concept page that explains them, and it does not restate a docstring. | `docs/source/reference` | `CamelCase.md` |
@@ -26,7 +27,8 @@ minutes and ends by summarizing what they learned. A how-to is the shortest path
 Rules (review):
 
 - Teach through links. A how-to does not explain why something works. It links to the tutorial that teaches the topic
-  and the concept page that explains it. A tutorial links to a concept page for depth and does not repeat it.
+  and the concept page that explains it. A tutorial links to a concept page for the idea, or to its technical page for
+  the mathematics, and does not repeat them.
 - Write a tutorial only when the notebook works end to end on a dataset and teaches a concept. Everything else is a
   how-to.
 - Give a how-to one task. If it needs two recipes, write two how-tos.
@@ -37,7 +39,8 @@ Rules (review):
 
 ## Write for your readers
 
-Readers come from three backgrounds. Every page has to work for all three, whatever its kind.
+Readers come from three backgrounds. Every page except a technical page has to work for all three. A technical page is
+written for the data scientist, and for the student who wants the mathematics.
 
 | Reader | Understands | Wants |
 | ------ | ----------- | ----- |
@@ -62,18 +65,22 @@ Rules (review):
 ## Write the prose
 
 Narrative text is kept plain. Notebooks and getting-started pages are written to the reader in the second person. A
-concept page is written in the scientific register that the Write a concept page section sets, and it speaks to the
-reader only to give practical guidance. The rules in this section apply to every page, except where a rule names the
-pages it covers. They do not loosen the docstring rules in the docstrings section. Pages written before this guide may
-not follow them yet. Bring a page into line when you edit its prose.
+concept page is written in plain, neutral prose for a reader who is not a specialist, and a technical page in a
+scientific register (see the Write about concepts section). The rules in this section apply to every page, except
+where a rule names the pages it covers. They do not loosen the docstring rules in the docstrings section. Pages written
+before this guide may not follow them yet. Bring a page into line when you edit its prose. A concept page that has not
+been rewritten for non-specialists is the exception: its own merge request rewrites it (see the Rewrite an existing
+page section).
 
 ### Voice
 
 - In a notebook or a getting-started page, use the directive voice: "You should check ...", "You will create ...", "You
   can drop ...". Do not write "Note that one can ...", and do not describe what the library does when the sentence
-  tells the reader to do something. A concept page follows the Write a concept page section instead.
+  tells the reader to do something. A concept page and a technical page follow the Register rules in the Write about
+  concepts section instead.
 - Write short declarative sentences. Two plain sentences are better than one sentence with a colon, a dash and a
-  dependent clause. A scientific register does not call for longer sentences, so this rule holds on a concept page too.
+  dependent clause. A scientific register does not call for longer sentences, so this rule holds on a technical page
+  too. A concept page follows the reading-level rules in the Write a concept page section instead.
 - Write contractions out: "do not", "it is", "you will". A possessive `'s` is not a contraction and stays.
 - Use American spelling. `codespell` is configured to convert British spellings.
 - Say "dataset" and never "corpus". DataEval is a computer-vision library, and "corpus" reads as text terminology. In
@@ -213,14 +220,17 @@ Keep a how-to short (review):
 `docs/tests/test_notebook_structure.py` fails on a lead over 120 words, on more than five steps and on a boilerplate or
 teaching heading, and warns on more than 600 words of prose. Review checks the rest.
 
-## Write a concept page
+## Write about concepts
 
-A concept page explains the motivation, the theory and the validity of a tool. It is a reference, and it reads like the
-user guide of SciPy or scikit-learn: technical, objective and dry. It does not read as a design note, a tutorial or a
-pitch. No test reads it, so a reviewer holds it to the rules below.
+Two kinds of page explain DataEval's ideas. A concept page explains an idea in clear and straightforward words that a
+high school reader can follow. A technical page gives the mathematics and the method behind it, for a reader who wants
+them. Every topic has a concept page. A topic has a technical page only when its formulas, or the details of its
+method, need more than the concept page can say in words.
 
-Scientific credibility comes from precision, qualification and reproducibility. It does not come from dense language or
-from more mathematics. Keep the technical depth of a page, and apply the rules below to how its claims are worded.
+Scientific credibility comes from precision, qualification and reproducibility. It does not come from dense language
+or from more mathematics, so plain words do not lower the standard of a claim. A concept page states each claim with
+its scope and limits, and its technical page derives it. The two never disagree. The rules in this section hold on
+both.
 
 ### Register
 
@@ -232,12 +242,12 @@ Rules (review):
 - State what a method computes and what the result supports. Do not argue for the method. Do not write a rhetorical
   question, a slogan such as "garbage in, garbage out", or a sentence that explains a design choice the way an engineer
   would in a code review.
-- Use an analogy only when it clarifies a technical point, and say where it stops holding.
 - Do not use the directive voice, or address the reader, to state a scientific fact. Write "DataEval computes ..." or
   "The statistic is ...". Address the reader only to give practical guidance, as in "Review the flagged samples before
   removing them."
-- Define a term before the page uses it, and keep the terms of the source literature. When a distinction is subtle,
-  give one representative example.
+- Use an analogy only when it makes an idea easier to see, and say where it stops holding. An analogy says that it
+  compares the idea with something familiar. It is not the figurative framing that the What to avoid table bans, which
+  puts a figurative word in place of the plain one.
 - Keep a paragraph to one idea. Use one term, one capitalization and one citation format for a thing on every page.
 - Name an output by what it is: a score, a bound, a p-value, a flag or a determination. Do not call the output of a
   deterministic rule a "judgment call".
@@ -246,8 +256,8 @@ Rules (review):
 
 ### Claims
 
-Every claim on a concept page is one of the kinds below. Word it as the table shows, and do not word one kind as
-another.
+Every claim on a concept page or a technical page is one of the kinds below. Word it as the table shows, and do not
+word one kind as another.
 
 | Kind of claim | Wording |
 | ------------- | ------- |
@@ -257,6 +267,9 @@ another.
 | Empirical tendency | This often occurs when ... |
 | Implementation behavior | DataEval computes ... |
 | Recommended practice | Review the samples before ... |
+
+On a concept page, word each claim in plain words and keep its kind. "Under these conditions, the bound guarantees
+..." stays a guarantee, and "The method flags samples that may ..." stays a heuristic.
 
 Rules (review):
 
@@ -270,10 +283,71 @@ Rules (review):
   general method.
 - State the assumptions and limitations of a method where the page describes it.
 
+### Visuals
+
+Rules (review):
+
+- On a concept page, show an idea in a figure when a picture shows it faster than words: a distribution and where a
+  threshold falls on it, example images from each group, a before and an after, or the steps of a method.
+- Make every chart with a script in `docs/`, as `docs/generate_parity_figures.py` does, and commit the script with the
+  image. A figure that illustrates a definition may use constructed values, and its caption says so. A figure that
+  shows what a tool finds on data uses real data.
+- When a figure or its page quotes a value that DataEval computes, recompute the value in a test in `docs/tests`, as
+  `docs/tests/test_bias_figures.py` does, so a change to the library cannot leave the figure stale.
+- Save a chart as SVG on a white background, so it reads in the dark theme too.
+- Draw the steps of a method with the `{graphviz}` directive rather than an image, and check it in both themes.
+- Give every figure alt text that says what it shows, including the values a reader would read off it, and a caption
+  that says what to look at. Label the marks or vary their shape, so that no meaning rests on color alone.
+
+### Placement
+
+Put each kind of content where its reader looks for it (review):
+
+| Content | Where it goes |
+| ------- | ------------- |
+| What a tool measures and why it matters, the idea in words and figures, how to read a result, and every assumption and limit that changes what a result supports | Concept page |
+| The mathematical formulation, the estimators, the assumptions in formal terms, derivations, calibration and power studies, and implementation choices that need more than one example | Technical page |
+| How to run an evaluator, and a worked reading of its output on real data | Tutorial or how-to |
+| Exact parameters, defaults, return types and implementation edge cases | API reference |
+| The evidence level and the contraindications of each evaluator | Reference page (Validation evidence), linking the technical page that holds the study |
+
+Link to the API reference and do not repeat its parameters.
+
+## Write a concept page
+
+### Reading level
+
+Rules (review):
+
+- Write for a high school reader, at about the 10th grade. Use everyday words and vary the length of your sentences.
+- Do not write math. Write a quantity by its code name or in words, not as a Greek letter or a symbol. Say what a
+  calculation does and what changes it, as in "the score falls as more of the images share one value". When the reader
+  needs the steps, give all of them in the order they are done. The formula goes on the technical page.
+
+`docs/tests/test_concept_pages.py` fails, on every concept page it does not exempt, on a sentence over 30 words, a
+page average over 20 words per sentence, a paragraph over 8 sentences, and on math. These limits guard against long
+sentences. They do not measure the reading level, which review judges.
+
+### Vocabulary
+
+Rules (review):
+
+- Use a specialized term only when it names part of DataEval: a class, function, parameter, option value or output
+  column, or the title of a concept page. Say everything else in everyday words. The `mi_value` column of `Balance`
+  puts "mutual information" on the Dataset bias page, and the `"simpson"` method of `Diversity` puts the Simpson index
+  there. The expected mutual information under chance names neither, so the concept page says that the score "is
+  corrected for chance", and the technical page gives the term and its formula.
+- Explain a term once on each page, at its first use, in a clause or a sentence of its own, never between a subject
+  and its verb. Connect the plain name to the code name there: "mutual information, which `Balance` reports in the
+  `mi_value` column". When the explanation needs more than two sentences, give one sentence and link to the page that
+  explains it. A `{term}` link to the glossary may follow the explanation, but it does not replace it.
+- Keep a qualifier that has no plain wording in its technical words, and explain it. A hedge outranks this vocabulary
+  rule.
+
 ### Interpretation
 
-Explaining what a number does not establish matters as much as explaining what it measures. For every metric, the page
-answers three questions (review):
+Explaining what a number does not establish matters as much as explaining what it measures. For every metric it
+covers, a concept page answers three questions (review):
 
 1. What does it measure?
 2. What can the result support?
@@ -282,43 +356,80 @@ answers three questions (review):
 A statistic is not a conclusion, and a flagged sample is not an error that must be removed. The decision belongs to
 the reader.
 
-### Structure
+### Order of a concept page
 
 Answer these questions in this order (review):
 
-1. What is this page about, at a high level, and what questions does it help answer?
+1. What is this page about, and what questions does it help answer?
 2. Why does the reader care?
-3. How does it work, conceptually and in theory? Give the terms, the definitions and the mathematical formulation.
-4. How does DataEval use these concepts? Give the design choices that change the meaning of a result.
-5. How does the reader interpret the results?
-6. What are the assumptions and limits? Give the preconditions, the statistical limits and the failure modes.
-7. When should the reader use it, and where does it fit in a dataset evaluation workflow?
+3. How does it work? Give the idea in words and figures.
+4. Which DataEval tools use it, and which of their choices change what a result means?
+5. How does the reader read a result?
+6. What are the assumptions and limits? State every one that changes what a result supports.
+7. When should the reader use it, and where does it fit in a dataset evaluation?
 
 The questions are not fixed headings. Give each section a heading that follows the heading rules. A short page may
-answer adjacent questions in one section. A page written before this guide may order its sections differently. Bring
-it into line when you edit it.
+answer adjacent questions in one section. A reader should understand the central idea, and what it means in practice,
+within the first few paragraphs. Do not set a word count for a page.
 
-A reader should understand the central concept and what it means in practice within the first few paragraphs. The
-deeper mathematics and the implementation follow. Do not set a word count for a page.
+Link to the technical page from the section where a reader would want more, and say in the sentence what the reader
+finds there, as in "The formulas, and the correction for chance, are in
+`[Dataset bias measures](DatasetBiasMeasures.md)`. Then give the technical pages a section of their own,
+`The mathematics behind it`, that links each one and says what it holds, so a reader who wants the mathematics finds it
+without reading the whole page. `docs/tests/test_concept_pages.py` fails on a rewritten concept page whose section does
+not link each of its technical pages.
 
-### Placement
+End a concept page with `The mathematics behind it` when it has a technical page, then `Related concept pages`, then
+`See this in practice` (with `How-to guides` and `Tutorials` lists), then `References`, when they apply. List the
+page's technical pages in a hidden toctree right after its title (see the Place a technical page in the navigation
+section).
 
-Put each kind of content where its reader looks for it (review):
+### Rewrite an existing page
 
-| Content | Where it goes |
-| ------- | ------------- |
-| What a metric measures, why it is useful, its mathematical formulation, its assumptions and limits, and how to interpret a result | Concept page |
-| How to run an evaluator, and a worked reading of its output on real data | Tutorial or how-to |
-| Exact parameters, defaults and return types | API reference |
-| Implementation edge cases | API reference, or an advanced explanation |
+- Write the new pages from the old page and the code, never from a summary of either.
+- Put every limit on the concept page. Put every other claim, qualifier, number and citation of the old page on
+  exactly one of the new pages, and add none without evidence. Check each against the code or the executed output
+  before you move it.
+- When a heading moves, update every link to its anchor. Point a link from a tutorial, a how-to or a getting-started
+  page at the concept page unless its sentence is about the mathematics. A link to `#references` still resolves after
+  its entry moves, so check each one by hand.
+- `docs/tests/test_concept_pages.py` lists the pages not yet rewritten in `NOT_YET_REWRITTEN`. Remove a page from it
+  in the merge request that rewrites the page.
 
-An implementation choice that changes the meaning of a measurement belongs on the concept page. Binning policy, the
-embedding distance metric and the metadata aggregation level are examples. Go further into the implementation when
-DataEval's implementation is complicated and a reader needs more than one example to learn how to read the results.
-Link to the API reference and do not repeat its parameters.
+## Write a technical page
 
-End a concept page with `Related concept pages`, then `See this in practice` (with `How-to guides` and `Tutorials`
-lists), then `References`, when they apply.
+A technical page gives the mathematics and the method behind one concept page. It reads like the user guide of SciPy
+or scikit-learn: technical, objective and dry. It does not read as a design note, a tutorial or a pitch.
+
+### Formulas and terms
+
+Rules (review):
+
+- Keep the terms of the source literature. Define each term on the technical page, even when its concept page defines
+  it, since a reader may land on either page. When a distinction is subtle, give one representative example.
+- Say what a formula computes before you give it, and define every symbol in the sentence after it, as in "where $p_i$
+  is the share of samples in bin $i$".
+
+### Order of a technical page
+
+Answer these questions in this order (review):
+
+1. Which concept page is the prior read? Link it in the first sentence (see the Write for your readers section).
+2. What is the formulation? Give the definitions and the formulas.
+3. Which estimators does DataEval use, and which implementation choices change a result? Give an example for each.
+4. What are the assumptions in formal terms, and how does the method fail when one does not hold? Link each to the
+   limit on the concept page that states it in plain words.
+5. When a calibration, power or validation study exists, what does it show, for which designs and at what scope?
+
+Leave out the motivation and the reading of results, which the concept page gives, and the parameters, which the API
+reference gives. End with `References` when the page cites a source.
+
+### Place a technical page in the navigation
+
+A technical page belongs to one concept page. List it in a hidden toctree right after the title of that page, and not
+in `docs/source/concepts/index.md`, so that the navigation shows it under its concept page. Sphinx files a toctree
+under the section that holds it, so a toctree placed after a heading shows the technical page under that heading.
+`docs/tests/test_concept_pages.py` fails on a page that two toctrees list.
 
 ## Write headings
 
@@ -550,7 +661,7 @@ Run the checks that apply before you open a merge request.
 | Command | What it checks |
 | ------- | -------------- |
 | `uv run nox -s lint` | `ruff`, `codespell` (American spelling) and `typos` |
-| `uv run nox -s doctest -- docs/tests` | The documentation tests: reST roles in Markdown, fence closing, role targets, deprecated documentation, cited sources, the quickstart and "New in" code, the notebook cache inputs, and the headings, template sections, Next steps, voice, emphasis and line width of the notebooks |
+| `uv run nox -s doctest -- docs/tests` | The documentation tests: reST roles in Markdown, fence closing, role targets, deprecated documentation, cited sources, the quickstart and "New in" code, the notebook cache inputs, the reading level and math of the concept pages and the section that links their technical pages, the values their figures quote, and the headings, template sections, Next steps, voice, emphasis and line width of the notebooks |
 | `uv run nox -s type` | `pyright` over `src`, `tests`, `verification`, `docs/tests` and `docs/source/notebooks`. Run it after you change a code cell in a notebook or a test, because it checks them too |
 | `npx --yes markdownlint-cli2 '*.md' 'docs/**/*.md' '#node_modules'` | The Markdown rules that CI enforces, such as 120 columns, one blank line between blocks and no repeated heading in a page. Run it after every change to a `.md` file. It needs Node, and `npx` fetches the tool on first use |
 | `uv run nox -s docs` | Converts the notebooks, executes the ones whose code cells changed, runs their assertions and builds the site with `--fail-on-warning`, which catches broken links, anchors and toctree entries |
@@ -560,8 +671,10 @@ Run the checks that apply before you open a merge request.
 
 What is not automated today: how plain and directive a sentence is, whether bold marks a first mention, what a heading
 or a Next steps description says, the choice of Next steps links, the `See this in practice` lists of the concept
-pages, the voice of the concept and getting-started pages, the order of the questions a concept page answers, whether a
-page names its prior read, whether a term is written in full and the 600-word limit (it warns). A reviewer checks them.
+pages, the voice of the concept, technical and getting-started pages, the reading level and vocabulary of a concept
+page, whether a limit on a technical page is also on its concept page, the order of the questions a concept page or a
+technical page answers, whether a page names its prior read, whether a term is written in full and the 600-word limit
+(it warns). A reviewer checks them.
 
 A notebook that needs more memory than your machine has cannot execute in your local docs build. Run its cells one at
 a time instead, and rely on the CI docs job for the full run. Say in the merge request what you could and could not

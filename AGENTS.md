@@ -235,9 +235,9 @@ it. The practices below are the ones agents most often get wrong.
 - A how-to (`h2_*`) is a short recipe for one task. A tutorial (`tt_*`) teaches, with visuals. Drop a how-to that a
   tutorial already covers, unless it shows something the tutorial does not. Link to concepts rather than explaining
   them again.
-- Write tutorial prose that a general undergraduate can follow. Translate a technical statement into plain words and
-  keep its qualifier, as in "at least 95.6% right, and you can be 95% sure of that". Keep the technical terms in
-  docstrings, concept pages and printouts.
+- Write tutorial prose that a general undergraduate can follow, and concept-page prose that a high school reader can
+  follow. Translate a technical statement into plain words and keep its qualifier, as in "at least 95.6% right, and
+  you can be 95% sure of that". Keep the technical terms in docstrings, technical pages and printouts.
 - Quote a number only after you check it against executed output, and protect it with an assertion cell.
 - Do not describe a behavior you did not run. Do not describe planned work as a feature. Do not drop a hedge when you
   edit for style.

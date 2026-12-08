@@ -75,8 +75,8 @@ See {doc}`Dataset bias <../concepts/DatasetBias>` for what these measure.
   - Validation evidence
   - Contraindications
 - - {class}`.Balance`
-  - Normalized mutual information ([Linfoot, 1957](../concepts/DatasetBias.md#references);
-    [Vinh et al., 2010](../concepts/DatasetBias.md#references)). Estimators from
+  - Normalized mutual information ([Linfoot, 1957](../concepts/DatasetBiasMeasures.md#references);
+    [Vinh et al., 2010](../concepts/DatasetBiasMeasures.md#references)). Estimators from
     scikit-learn.
   - Delegated (MI estimation); Internal only (normalization)
   - A factor whose cut was declared, requested by count or accepted is read as
@@ -87,8 +87,8 @@ See {doc}`Dataset bias <../concepts/DatasetBias>` for what these measure.
     regime scored each pair.
 - - {class}`.Diversity`
   - Shannon and inverse-Simpson indices
-    ([Hill, 1973](../concepts/DatasetBias.md#references);
-    [Heip et al., 1998](../concepts/DatasetBias.md#references)).
+    ([Hill, 1973](../concepts/DatasetBiasMeasures.md#references);
+    [Heip et al., 1998](../concepts/DatasetBiasMeasures.md#references)).
   - Anchored
   - Discrete and categorical variables only. Over binned continuous data the
     score measures the binning as much as the data. See
@@ -293,7 +293,8 @@ shift may be harmless and an undetected one may not be.
 
 ### Performance
 
-See {doc}`Performance limits <../concepts/PerformanceLimits>`.
+See {doc}`Performance limits <../concepts/PerformanceLimits>` and
+{doc}`Dataset sufficiency <../concepts/DatasetSufficiency>`.
 
 :::{list-table}
 :widths: 16 26 19 39
@@ -325,8 +326,8 @@ See {doc}`Performance limits <../concepts/PerformanceLimits>`.
     envelope is informative only when some images hold more than K targets.
 - - {class}`.Sufficiency`
   - Power-law learning curves
-    ([Hestness et al., 2017](../concepts/PerformanceLimits.md#references)); curve fitting
-    via basin-hopping ([Wales & Doye, 1997](../concepts/PerformanceLimits.md#references)).
+    ([Hestness et al., 2017](../concepts/DatasetSufficiency.md#references)); curve fitting
+    via basin-hopping ([Wales & Doye, 1997](../concepts/DatasetSufficiency.md#references)).
   - Internal only
   - Extrapolation assumes future data is drawn from the same distribution as
     the pilot data. If new collection introduces shift, the projection is
@@ -354,7 +355,7 @@ statistical and computational.
   - "Learning to Bound the Multi-class Bayes Error", Theorems 3 and 4
     ([arXiv:1811.06419](https://arxiv.org/abs/1811.06419)), cited in both
     docstrings. See
-    [BER estimation](../concepts/PerformanceLimits.md#ber-estimation-mst-and-knn-bounds).
+    [BER estimation](../concepts/FeasibilityEvidence.md#ber-estimation-mst-and-knn-bounds).
   - Ground-truth checked (bounds must contain, and stay tight around, the
     analytic Bayes error of two Gaussians at four separations)
   - Only as meaningful as the embedding: a weak extractor inflates apparent

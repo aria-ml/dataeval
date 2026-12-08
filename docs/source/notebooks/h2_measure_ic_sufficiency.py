@@ -18,7 +18,7 @@
 #
 # When data collection is expensive, you can evaluate a model on a small, preliminary dataset and extrapolate its
 # performance to a larger one. {class}`.Sufficiency` trains your model on growing subsets of the data to build
-# [sufficiency](../concepts/PerformanceLimits.md#sufficiency-the-diminishing-returns-curve) curves, then projects them.
+# [sufficiency](../concepts/DatasetSufficiency.md) curves, then projects them.
 #
 # Use it when you want to know whether collecting more data is worthwhile.
 #
@@ -356,7 +356,7 @@ assert 3 < third / second < 5
 # %% [markdown]
 # ## Next steps
 #
-# - [Performance limits](../concepts/PerformanceLimits.md) — Understand sufficiency curves and diminishing returns in
+# - [Dataset sufficiency](../concepts/DatasetSufficiency.md) — Understand sufficiency curves and diminishing returns in
 #   dataset scaling.
 # - [Assess whether a classification requirement is reachable](./tt_assess_ic_feasibility.py) — Check a requirement
 #   against the evidence in your images before you collect more data.
