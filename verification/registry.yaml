@@ -13,7 +13,6 @@
 # Test case ids are test-case-<requirement number>-<k>; NFR-n cases use 20+n.
 
 metarepo:
-  project_id: 409
   path: DataEval
 product: DataEval
 distribution: dataeval

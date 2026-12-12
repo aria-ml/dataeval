@@ -168,7 +168,7 @@ export-merged-sbom:
   script:
     - >
       curl --header "Authorization: Bearer $PRIVATE_TOKEN"
-      --output export.sh --url "https://gitlab.jatic.net/api/v4/snippets/7/raw"
+      --output export.sh --url "$CI_API_V4_URL/snippets/7/raw"
     - /bin/sh export.sh
   artifacts:
     paths:

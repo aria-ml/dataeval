@@ -42,7 +42,7 @@ fi
 # Get repository URL before changing directory
 if [ -n "$DATAEVAL_BUILD_PAT" ]; then
     # GitLab CI - use bot account with PAT for push access
-    REPO_URL="https://dataeval-bot:${DATAEVAL_BUILD_PAT}@gitlab.jatic.net/jatic/aria/dataeval.git"
+    REPO_URL="https://dataeval-bot:${DATAEVAL_BUILD_PAT}@${CI_SERVER_FQDN:?run in GitLab CI}/${CI_PROJECT_PATH}.git"
 # elif [ -n "$GITHUB_TOKEN" ]; then
 #     # GitHub Actions - construct authenticated URL
 #     REPO_URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"

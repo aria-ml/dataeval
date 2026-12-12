@@ -2,12 +2,13 @@
 """Push generated verification artifacts to the DataEval meta repo.
 
 Commits the output of ``verification/generate_metarepo.py`` to the meta repo
-via the GitLab API. Target project and directory come from
-``verification/registry.yaml``:
+via the GitLab API. The target directory comes from ``verification/registry.yaml``:
 
     metarepo:
-      project_id: 409
       path: DataEval
+
+The meta repo is the ``metarepo`` project beside this one, in the same group, on
+whichever GitLab instance the pipeline runs on.
 
 Only files this project generates are ever written:
 
@@ -36,6 +37,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 import yaml
 from requests import get, post
@@ -54,23 +56,23 @@ MANAGED_RE = {
 }
 
 
-def load_metarepo_config() -> tuple[int, str]:
-    """Return the meta repo project id and the directory this project owns."""
+def load_metarepo_config() -> str:
+    """Return the directory this project owns in the meta repo."""
     with open(REGISTRY_PATH) as f:
         registry = yaml.safe_load(f)
-    metarepo = registry["metarepo"]
-    path = str(metarepo.get("path", "")).strip("/")
+    path = str(registry["metarepo"].get("path", "")).strip("/")
     if not path:
         raise SystemExit(f"error: metarepo.path is not set in {REGISTRY_PATH}")
-    return int(metarepo["project_id"]), path
+    return path
 
 
 class MetaRepo(RestWrapper):
     """GitLab REST client scoped to the meta repo project."""
 
-    def __init__(self, project_id: int) -> None:
-        """Authenticate against the meta repo project using DATAEVAL_BUILD_PAT."""
-        project_url = f"https://gitlab.jatic.net/api/v4/projects/{project_id}/"
+    def __init__(self) -> None:
+        """Authenticate against the sibling ``metarepo`` project using DATAEVAL_BUILD_PAT."""
+        self.path = f"{os.environ['CI_PROJECT_NAMESPACE']}/metarepo"
+        project_url = f"{os.environ['CI_API_V4_URL']}/projects/{quote(self.path, safe='')}/"
         super().__init__(project_url, "DATAEVAL_BUILD_PAT", verbose=True)
         self.headers = {"PRIVATE-TOKEN": self.token}
 
@@ -155,15 +157,15 @@ def main() -> None:
     if not dry_run:
         refuse_default_branch()
 
-    project_id, base = load_metarepo_config()
+    base = load_metarepo_config()
     generated = collect_generated(base)
     if not generated:
         print(f"No generated artifacts under {OUTPUT_DIR} — run `nox -s verify` first.")
         return
 
-    repo = MetaRepo(project_id)
+    repo = MetaRepo()
     existing = {item["path"] for item in repo.list_tree(base) if item.get("type") == "blob"}
-    print(f"Meta repo project {project_id}, managing {base}/ ({len(existing)} existing file(s))")
+    print(f"Meta repo {repo.path}, managing {base}/ ({len(existing)} existing file(s))")
 
     actions = [
         {
