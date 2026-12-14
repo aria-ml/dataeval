@@ -242,6 +242,7 @@ def test_manifest_survives_artifact_publish_and_main_fallback(checkout: Path, tm
         **os.environ,
         "CI": "true",
         "DATAEVAL_BUILD_PAT": "",  # Always publish to the temporary local remote.
+        "GITLAB_CI": "",  # Otherwise the script refuses to push without a token when the suite runs in CI.
         "GIT_CONFIG_GLOBAL": os.devnull,
         "GIT_CONFIG_NOSYSTEM": "1",
         "GITLAB_USER_NAME": "Cache test",

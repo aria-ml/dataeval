@@ -46,6 +46,13 @@ if [ -n "$DATAEVAL_BUILD_PAT" ]; then
 # elif [ -n "$GITHUB_TOKEN" ]; then
 #     # GitHub Actions - construct authenticated URL
 #     REPO_URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+elif [ -n "$GITLAB_CI" ]; then
+    # The runner's origin URL carries no push credentials, so falling through would end in git
+    # prompting for a username it cannot read.
+    echo "Error: DATAEVAL_BUILD_PAT is not set in this job, so the docs cache cannot be pushed."
+    echo "Define it in the project or group CI/CD variables on ${CI_SERVER_FQDN:-this instance}."
+    echo "If it is a protected variable, it only reaches pipelines on protected branches."
+    exit 1
 else
     # Local execution - get origin URL from current repo
     REPO_URL=$(git config --get remote.origin.url)

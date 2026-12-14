@@ -23,12 +23,20 @@ secret_detection:
 gemnasium-python-dependency_scanning:
   stage: security
   needs: []
+  # The template's image, pulled fresh each run. With the runner's default `if-not-present`, a runner
+  # keeps the copy it first pulled: one ran a build no longer on the registry and exited with
+  # "exit status 3", while the current build passed on the same commit. If the pull fails, the
+  # runner falls back to its local copy.
+  image:
+    name: "$DS_ANALYZER_IMAGE$DS_IMAGE_SUFFIX"
+    pull_policy: [always, if-not-present]
   variables:
     PIP_REQUIREMENTS_FILE: "requirements.cpu.txt"
     DS_EXCLUDED_PATHS: "tests,docs,verification,output,.nox,prototype,uv.lock,requirements.cu126.txt,requirements.cu130.txt,requirements.dev.txt"
   rules: *security_rules
   after_script:
-    - uv run python .gitlab/scripts/fix_unknown_licenses.py || echo "license patch failed; continuing"
+    # The analyzer image has Python but not uv. The script uses only the standard library.
+    - python3 .gitlab/scripts/fix_unknown_licenses.py || echo "license patch failed; continuing"
 
 semgrep-sast:
   stage: security
