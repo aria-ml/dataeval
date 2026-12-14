@@ -91,7 +91,7 @@ intersphinx_mapping = {
     "scipy": ("https://docs.scipy.org/doc/scipy/", "_intersphinx/scipy.inv"),
     "sklearn": ("https://scikit-learn.org/stable/", "_intersphinx/sklearn.inv"),
     "numpy": ("https://numpy.org/doc/stable/", "_intersphinx/numpy.inv"),
-    "torch": ("https://pytorch.org/docs/stable/", "_intersphinx/torch.inv"),
+    "torch": ("https://docs.pytorch.org/docs/stable/", "_intersphinx/torch.inv"),
 }
 
 # ---------------------------------------------------------------------------------
