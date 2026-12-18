@@ -18,7 +18,7 @@ stages:
 # the 1.2.0 tag predates both the uv-aware scripts and the rename of
 # validate-poetry-and-conda. Move all five refs to the tag once it is cut.
 include:
-  - component: gitlab.jatic.net/jatic/devsecops/components/sr-compliance@uv-support
+  - component: $CI_SERVER_FQDN/$DSO_COMPONENTS/sr-compliance@uv-support
     inputs:
       package_name: "${PACKAGE_NAME}"
       tools_used: [pyproject, uv, ruff]
@@ -35,14 +35,14 @@ include:
       full_execution_on_commit: true
       allow_failure: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/ir-compliance@1.2.0
+  - component: $CI_SERVER_FQDN/$DSO_COMPONENTS/ir-compliance@1.2.0
     inputs:
       stage: ir-compliance
       maite_interop_scope: provider
       full_execution_on_commit: true
       allow_failure: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/unit-test@uv-support
+  - component: $CI_SERVER_FQDN/$DSO_COMPONENTS/unit-test@uv-support
     inputs:
       stage: unit-test
       full_execution_on_commit: true
@@ -54,7 +54,7 @@ include:
       components_branch: uv-support
       allow_failure: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/unit-test@uv-support
+  - component: $CI_SERVER_FQDN/$DSO_COMPONENTS/unit-test@uv-support
     inputs:
       stage: unit-test
       full_execution_on_commit: true
@@ -66,7 +66,7 @@ include:
       components_branch: uv-support
       allow_failure: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/unit-test@uv-support
+  - component: $CI_SERVER_FQDN/$DSO_COMPONENTS/unit-test@uv-support
     inputs:
       stage: unit-test
       full_execution_on_commit: true
@@ -78,7 +78,7 @@ include:
       components_branch: uv-support
       allow_failure: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/unit-test@uv-support
+  - component: $CI_SERVER_FQDN/$DSO_COMPONENTS/unit-test@uv-support
     inputs:
       stage: unit-test
       full_execution_on_commit: true
@@ -90,7 +90,7 @@ include:
       components_branch: uv-support
       allow_failure: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/tr-compliance@uv-support
+  - component: $CI_SERVER_FQDN/$DSO_COMPONENTS/tr-compliance@uv-support
     inputs:
       package_name: "${PACKAGE_NAME}"
       package_manager: uv
@@ -100,7 +100,7 @@ include:
       full_execution_on_commit: true
       allow_failure: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/dsor-compliance@1.2.0
+  - component: $CI_SERVER_FQDN/$DSO_COMPONENTS/dsor-compliance@1.2.0
     inputs:
       full_execution_on_commit: true
       # Not currently honored: the job logs the GitLab SAST template default
@@ -111,16 +111,16 @@ include:
       sast_search_max_depth: "2"
       allow_failure: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/advana-compliance@1.2.0
+  - component: $CI_SERVER_FQDN/$DSO_COMPONENTS/advana-compliance@1.2.0
     inputs:
       full_execution_on_commit: true
       allow_failure: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/validate-pipeline@1.2.0
+  - component: $CI_SERVER_FQDN/$DSO_COMPONENTS/validate-pipeline@1.2.0
     inputs:
       full_execution_on_commit: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/pipeline-report@1.2.0
+  - component: $CI_SERVER_FQDN/$DSO_COMPONENTS/pipeline-report@1.2.0
     inputs:
       full_execution_on_commit: true
       components_branch: 1.2.0

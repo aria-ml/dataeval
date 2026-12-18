@@ -1,4 +1,4 @@
-from os import remove
+from os import environ, remove
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import quote
@@ -8,7 +8,6 @@ from zipfile import ZipFile
 from requests import delete, get, post, put
 from rest import RestError, RestWrapper
 
-DATAEVAL_PROJECT_URL = "https://gitlab.jatic.net/api/v4/projects/151/"
 DATAEVAL_BUILD_PAT = "DATAEVAL_BUILD_PAT"
 
 COMMITS = "repository/commits"
@@ -35,7 +34,9 @@ class Gitlab(RestWrapper):
         timeout: int = 10,
         verbose: bool = False,
     ) -> None:
-        super().__init__(DATAEVAL_PROJECT_URL, DATAEVAL_BUILD_PAT, token, timeout, verbose)
+        # Runs in GitLab CI, so the instance and project come from its predefined variables.
+        project_url = f"{environ['CI_API_V4_URL']}/projects/{environ['CI_PROJECT_ID']}/"
+        super().__init__(project_url, DATAEVAL_BUILD_PAT, token, timeout, verbose)
         self.headers = {"PRIVATE-TOKEN": self.token}
 
     def list_tags(self) -> list[dict[str, Any]]:

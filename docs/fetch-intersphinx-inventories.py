@@ -47,7 +47,21 @@ import time
 import urllib.request
 from pathlib import Path
 
-USER_AGENT = "dataeval-docs-intersphinx-fetch/1.0"
+# Some documentation hosts sit behind bot protection that rejects unknown
+# clients (403/429, or a 200 challenge page instead of the inventory). Attempts
+# alternate between a browser-like user agent and an honest tool identifier, so
+# a host that blocks either one still gets served by the other.
+USER_AGENTS = (
+    (
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Safari/537.36 dataeval-docs-intersphinx-fetch/1.1"
+    ),
+    "dataeval-docs-intersphinx-fetch/1.1 (+https://github.com/aria-ml/dataeval)",
+)
+REQUEST_HEADERS = {
+    "Accept": "application/octet-stream,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
 TTL_ENV_VAR = "DATAEVAL_DOCS_INV_TTL_DAYS"
 DEFAULT_MAX_AGE_DAYS = 14
 DEFAULT_ATTEMPTS = 5
@@ -104,7 +118,8 @@ def fetch_with_retries(url: str, attempts: int, timeout: float) -> bytes:
     last_err: Exception | None = None
     for attempt in range(1, attempts + 1):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            user_agent = USER_AGENTS[(attempt - 1) % len(USER_AGENTS)]
+            req = urllib.request.Request(url, headers={**REQUEST_HEADERS, "User-Agent": user_agent})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 raw = resp.read()
             if raw.startswith(INV_HEADER):
