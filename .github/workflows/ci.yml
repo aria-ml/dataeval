@@ -14,6 +14,8 @@ env:
   UV_CACHE_DIR: /tmp/.uv-cache
   FORCE_COLOR: '1'
   PYTHON_DEFAULT: '3.13'
+  # The task runner. Every job runs it as `uvx zox@$ZOX_VERSION`, so a new release reaches CI only through this line.
+  ZOX_VERSION: '0.2.0'
 
 jobs:
   verify-lock:
@@ -38,11 +40,8 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
 
-      - name: Install dependencies
-        run: uv tool install nox --with nox-uv
-
       - name: Verify lock file
-        run: uvx nox -e check
+        run: uvx zox@$ZOX_VERSION run check
 
   lint:
     name: Lint
@@ -61,11 +60,8 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
 
-      - name: Install dependencies
-        run: uv tool install nox --with nox-uv
-
       - name: Run lint
-        run: uvx nox -e lint
+        run: uvx zox@$ZOX_VERSION run lint
 
   minimum-dependencies:
     name: Minimum Dependencies
@@ -84,11 +80,8 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
 
-      - name: Install dependencies
-        run: uv tool install nox --with nox-uv
-
       - name: Run minimum install test
-        run: uvx nox -e deps -P 3.11
+        run: uvx zox@$ZOX_VERSION run deps
 
   typecheck:
     name: Type Check (Python ${{ matrix.python-version }})
@@ -111,11 +104,8 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
 
-      - name: Install dependencies
-        run: uv tool install nox --with nox-uv
-
       - name: Run type check
-        run: uvx nox -e type -P ${{ matrix.python-version }}
+        run: uvx zox@$ZOX_VERSION run type -m python=${{ matrix.python-version }}
 
   test:
     name: Test (Python ${{ matrix.python-version }})
@@ -138,14 +128,11 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
 
-      - name: Install dependencies
-        run: uv tool install nox --with nox-uv
-
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -qq -y --no-install-recommends ffmpeg > /dev/null
 
       - name: Run tests
-        run: uvx nox -e test -P ${{ matrix.python-version }}
+        run: uvx zox@$ZOX_VERSION run test -m python=${{ matrix.python-version }}
 
       - name: Upload coverage reports
         uses: actions/upload-artifact@v4
@@ -184,11 +171,8 @@ jobs:
   #         enable-cache: true
   #         cache-dependency-glob: "uv.lock"
 
-  #     - name: Install dependencies
-  #       run: uv tool install nox --with nox-uv
-
   #     - name: Run verification tests
-  #       run: uvx nox -e verify -P ${{ matrix.python-version }}
+  #       run: uvx zox@$ZOX_VERSION run verify -m python=${{ matrix.python-version }}
 
   #     - name: Upload verification report
   #       uses: actions/upload-artifact@v4

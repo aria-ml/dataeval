@@ -3,7 +3,7 @@
 docs:
   stage: docs
   extends:
-    - .nox
+    - .zox
     - .rules_main_mr_docs
   image: ubuntu:24.04
   needs: []
@@ -13,7 +13,6 @@ docs:
     - apt-get update -qq && apt-get install -qq -y curl git graphviz libgl1 > /dev/null
     - git fetch --tags --force --quiet  # Ensure version tags are available for setuptools-scm
     - curl -LsSf https://astral.sh/uv/install.sh | sh
-    - uv tool install nox --with nox-uv
   script:
     # Jupyter's hashes cover each notebook's code cells. docs/notebook_cache_inputs.py covers the
     # rest: it validates the shared inputs and the source files each notebook imports against the
@@ -32,10 +31,10 @@ docs:
       if [ -z "$DOCS_CLEAN" ]; then
         bash docs/fetch-docs-cache.sh || true
         if [ -z "$BEST_EFFORT" ] && ! uv run --no-project python docs/notebook_cache_inputs.py check; then
-          DOCS_CLEAN='-- clean'
+          DOCS_CLEAN=1
         fi
       fi
-      # nox must use the cache we just checked, without fetching it again.
+      # zox must use the cache we just checked, without fetching it again.
       export DOCS_CACHE_RESTORED=1
     # Harbor cache of the notebook datasets (jatic/aria/ci `docs-datasets`), kept outside
     # the docs build: the build downloads whatever is missing, so a miss or a Harbor
@@ -48,7 +47,8 @@ docs:
       if [ -n "$DOCS_CLEAN" ] || ! uv run --no-project --with jupytext --with nbformat python docs/check_notebook_cache.py >/dev/null 2>&1; then
         aria_docs_datasets
       fi
-    - uvx nox -P "$DOCS_PYTHON_VERSION" -e docs $DOCS_CLEAN
+    # The docs task reads DOCS_PYTHON_VERSION and DATAEVAL_NOX_UV_EXTRAS_OVERRIDE from this job's variables.
+    - uvx zox@$ZOX_VERSION run docs ${DOCS_CLEAN:+--clean}
     # Stamp only after a successful build; the manifest travels with the cache
     # to docs-artifacts/<ref>, including when a later build falls back to main.
     # A best-effort build leaves the manifest alone: it keeps describing the tree the cached
@@ -65,9 +65,9 @@ docs:
       if [ -d docs/source/notebooks/data ]; then
         chmod -R a+rX docs/source/notebooks/data
       fi
-    - !reference [.nox, after_script]
+    - !reference [.zox, after_script]
   cache:
-    # uv cache, shared with the other .nox jobs (same key derived from uv.lock).
+    # uv cache, shared with the other .zox jobs (same key derived from uv.lock).
     - key:
         files:
           - uv.lock
@@ -96,6 +96,7 @@ docs:
   artifacts:
     paths:
       - output/docs/html/
+      - .zox/logs/*/report.json
     when: always
   variables:
     UV_INSTALL_DIR: /usr/local/bin
@@ -113,10 +114,10 @@ doctest:
     - k8s-medium-cpu
   stage: docs
   extends:
-    - .nox
+    - .zox
     - .rules_main_mr_docs
   script:
-    - uvx nox -e doctest
+    - uvx zox@$ZOX_VERSION run doctest
 
 linkchecker:
   stage: docs

@@ -6,33 +6,37 @@ developers!
 ## Development setup
 
 DataEval uses [uv](https://docs.astral.sh/uv/) for environment management and
-[nox](https://nox.thea.codes/) as its task runner. `uv` is the only thing you need
-installed up front — it fetches everything else on demand.
+[zox](https://zox.sh) as its task runner. `uv` is the only thing you need
+installed up front — it fetches everything else on demand. Install zox once with
+`uv tool install zox`, or run it without installing as `uvx zox@latest`, which is
+the form the commands below use for the first step.
 
 ### Bootstrapping an environment
 
 ```bash
 git clone https://github.com/aria-ml/dataeval.git
 cd dataeval
-uvx --with nox-uv nox -s dev
+uvx zox@latest dev
 ```
 
-That builds `.venv` with DataEval and every development dependency. Run with no
-arguments it prompts for the Python version and the PyTorch build; pass them as
-arguments to skip the prompts:
+That builds `.venv` with DataEval and every development dependency. On a terminal
+it asks for the Python version and the PyTorch build the first time, and remembers
+your answers in `.zox/dev.toml`. Pass them as options to skip the questions, or add
+`--ask` to be asked again:
 
 ```bash
-uvx --with nox-uv nox -s dev -- --python 3.12 --device cu130
+uvx zox@latest dev --python 3.12 --device cu130
 ```
 
-| Flag | Values | Default |
-| ---- | ------ | ------- |
-| `-p`, `--python` | `3.11` – `3.14` | `3.11` |
-| `-d`, `--device` | `cpu`, `cu126`, `cu130` | `cu130` |
-| `-n`, `--name` | any directory | `.venv` |
+| Option | Values | Default |
+| ------ | ------ | ------- |
+| `--python` | `3.11` – `3.14` | `3.11` |
+| `--device` | `cpu`, `cu126`, `cu130` | `cpu`, or the device in an existing `.cuda-version` |
+| `--path` | any directory | `.venv` |
 
-The chosen device is recorded in `.cuda-version`, which later sessions read so they
-build against the same PyTorch variant.
+`zox dev` pins the Python it built with in `.python-version`, so that `uv run` keeps
+the environment (a build with `--path` leaves the pin alone). The device you chose
+is also what `zox run docs` builds against.
 
 Activate the result and you are ready to work:
 
@@ -55,23 +59,31 @@ conda install -c conda-forge ffmpeg
 It is optional. Without `ffmpeg` and `ffprobe` on `PATH` those tests skip rather
 than fail.
 
-:warning: **Bootstrap with `uvx`, not `uv run`.** `uv run nox -s dev` would run nox
-out of the very environment the session is about to delete and rebuild; the session
-detects this and refuses to start. `uvx` fetches a throwaway nox instead, so there
-is nothing to pull out from under. Adding `--with nox-uv` gives nox its uv-backed
-session environments, which is what the remaining sessions expect.
+:warning: **Run `zox dev` from outside `.venv`.** It rebuilds `.venv`, so a zox
+installed in `.venv` would be deleted mid-run; zox detects this and refuses to
+start. `uvx zox@latest dev` and a zox installed with `uv tool install zox` both live
+outside it.
 
 ### Running checks
 
-Every task is a nox session — `uvx --with nox-uv nox -l` lists them. The common ones:
+Every task is declared in `zox.toml` — `zox list` lists them, and a bare `zox` runs
+the default set: `test` and `type` on Python 3.14, `deps`, `lint`, `doctest` and
+`check`. The common ones:
 
 ```bash
-uv run nox -s test      # unit tests with coverage
-uv run nox -s lint      # ruff, codespell, typos
-uv run nox -s type      # pyright and type-completeness
-uv run nox -s doctest   # docstring examples and docs/tests
-uv run nox -s docs      # build the documentation
+zox run test -m python=3.14   # unit tests with coverage
+zox run lint                  # ruff, codespell, typos
+zox run type -m python=3.14   # pyright and type-completeness
+zox run doctest               # docstring examples and docs/tests
+zox run docs                  # build the documentation
 ```
+
+A task with a Python matrix (`test`, `type` and `verify`) runs on every supported
+Python unless you pick one with `-m python=3.14`. zox runs tasks in parallel; pass
+`--parallel 1` to run them one at a time on a small machine. Options come after the
+task (`zox run test --help` lists them), and arguments after `--` go to the
+underlying tool, as in `zox run test -m python=3.14 -- --no-cov tests/core -k hdbscan`. A part of the
+suite cannot reach the coverage gate, so pass `--no-cov` when you run only some of it.
 
 `test` is the comprehensive lane: it runs everything under `tests/`, including the `ffmpeg`-marked
 integration tests that work against generated video content. `deps` is the opposite
@@ -87,9 +99,9 @@ pytestmark = pytest.mark.ffmpeg
 Run or skip that set directly with `pytest -m ffmpeg` and `pytest -m 'not ffmpeg'`. The documentation tests live in
 `docs/tests` and run only in `doctest`, so a documentation change gets them without the whole suite.
 
-Once `.venv` exists, `uv run nox ...` is the convenient form for everything except
-`dev` itself; `uvx --with nox-uv nox ...` works from anywhere and needs no project
-environment at all.
+zox builds each task's environment itself, outside the checkout, so tasks never use
+`.venv` and `zox` works from any directory in the project. `zox cache list` shows
+those environments and `zox cache clean` removes them.
 
 ## How can I contribute?
 
@@ -148,5 +160,5 @@ from you.
 Tutorials, how-to guides, concept pages and docstrings follow the
 [documentation style guide](https://github.com/aria-ml/dataeval/blob/main/docs/STYLE_GUIDE.md). It covers which kind of
 page to write, the voice, the structure of a tutorial and a how-to, headings, code cells, links and the checks to run
-before you open a merge request. Run `uv run nox -s docs` to build the documentation and execute the notebooks you
+before you open a merge request. Run `zox run docs` to build the documentation and execute the notebooks you
 changed.

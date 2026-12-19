@@ -38,5 +38,5 @@
     }
   },
 
-  "postCreateCommand": [ "uvx", "--with", "nox-uv", "nox", "-s", "dev" ]
+  "postCreateCommand": [ "uvx", "zox@latest", "dev" ]
 }

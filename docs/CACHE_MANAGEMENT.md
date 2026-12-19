@@ -84,7 +84,7 @@ Pushes the generated `.jupyter_cache` to the artifact branch after building docu
 The `docs.yml` workflow:
 
 1. **Checkout** with full history (`fetch-depth: 0`)
-1. **Build docs** with nox (nox internally calls `fetch-docs-cache.sh`)
+1. **Build docs** with zox (the `docs` task calls `fetch-docs-cache.sh`)
 1. **Push cache** is disabled (CI is primarily operated on GitLab)
 
 ```yaml
@@ -96,13 +96,13 @@ permissions:
 
 The `docs` job in `.gitlab/ci/docs.yml`:
 
-1. **before_script**: Install dependencies (uv, nox)
+1. **before_script**: Install dependencies (uv, git, graphviz)
 1. Restore notebook outputs with `fetch-docs-cache.sh`, compare the saved execution inputs with the checkout, and remove
    the cached outputs of the notebooks that import a changed source file
-1. Build docs with nox, using `clean` when a shared input changed, on a scheduled main build, and on a version tag
+1. Build docs with zox, using `--clean` when a shared input changed, on a scheduled main build, and on a version tag
 1. Record execution inputs after the build succeeds, then push the cache and generated notebooks with `push-docs-cache.sh`
 
-The job sets `DOCS_CACHE_RESTORED=1` so nox uses the cache that was checked instead of fetching it again.
+The job sets `DOCS_CACHE_RESTORED=1` so zox uses the cache that was checked instead of fetching it again.
 
 ```yaml
 variables:
@@ -153,7 +153,7 @@ release branch or a tag.
 
 Scheduled main builds (`DOCS_NIGHTLY`) and version tags always run a clean build, to refresh external datasets and model
 downloads and to rebuild what a release publishes. To request a clean build on main or a release branch, run a pipeline
-there with the variable `DOCS_CLEAN` set to `-- clean`.
+there with the variable `DOCS_CLEAN` set to any non-empty value.
 
 To remove the saved cache entirely:
 
@@ -184,7 +184,7 @@ The next CI run will create a fresh cache.
 
 ```bash
 # Build docs first
-uvx nox -e docs
+uvx zox@latest run docs
 
 # Push cache for current branch
 ./docs/push-docs-cache.sh

@@ -31,7 +31,7 @@ Usage
         [--attempts 5]
         [--force]
 
-The nox ``docs`` session runs this automatically before ``sphinx-build``.
+The zox ``docs`` task runs this automatically before ``sphinx-build``.
 
 Stdlib only — no project dependencies required.
 """

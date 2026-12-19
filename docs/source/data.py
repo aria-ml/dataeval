@@ -1,6 +1,6 @@
 """Download the datasets the docs notebooks use, as listed in docs/datasets.toml.
 
-conf.py runs `download()` when a notebook is about to execute, so a local `nox -s docs`
+conf.py runs `download()` when a notebook is about to execute, so a local `zox run docs`
 fetches what the notebooks read. The docs CI job restores the same datasets from the Harbor
 dataset cache first (docs/datasets.toml is the manifest it reads, too), after which the
 loaders find the files on disk and download nothing. The notebooks still call the loaders with

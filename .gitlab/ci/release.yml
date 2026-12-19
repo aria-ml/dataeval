@@ -120,7 +120,7 @@ remove docs artifact branches:
 publish verification:
   stage: release
   extends:
-    - .nox
+    - .zox
     - .rules_verification_only
   # A tag pipeline already carries the tag in CI_COMMIT_TAG, so the artifacts label
   # themselves. On a release tag the gate jobs run too, and this job waits for them so
@@ -137,11 +137,10 @@ publish verification:
   variables:
     GIT_DEPTH: 0
   before_script:
-    - uv tool install nox --with nox-uv
     - uv pip install requests pyyaml --system
   script:
     - python .gitlab/scripts/collect_ci_jobs.py
-    - uvx nox -e verify
+    - uvx zox@$ZOX_VERSION run verify -m python=$PYTHON_VERSION
     - uv run python .gitlab/scripts/push_verification.py
   artifacts:
     paths:
