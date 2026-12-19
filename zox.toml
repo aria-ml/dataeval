@@ -220,3 +220,16 @@ default = false
 package = "none"
 groups = ["docsync"]
 commands = [["python", "scripts/docsync.py", "{posargs}"]]
+
+# The Markdown checks run Node tools through npx, so they need Node on the PATH and stay out of a bare `zox`. Each task
+# builds an empty Python environment (no project, no groups), which zox 0.3.0's `runtime = "host"` will skip.
+[tasks.markdownlint]
+default = false
+commands = [["npx", "--yes", "markdownlint-cli2@0.25.0", "*.md", "docs/**/*.md", "#node_modules"]]
+
+[tasks.linkcheck]  # reaches the network; CI lets it fail. zox runs no shell, so list each root .md file by name
+default = false
+commands = [
+  ["npx", "--yes", "markdown-link-check@3.15.0", "--config", "docs/.markdown-link-check.json",
+   "AGENTS.md", "BRANCHING.md", "CHANGELOG.md", "CONTRIBUTING.md", "README.md", "ROADMAP.md", "docs/source"],
+]

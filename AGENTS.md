@@ -136,7 +136,8 @@ supported Python unless you pick one, as in `zox run test -m python=3.14`.
   run those.
 - `zox run check` confirms the lock file and the exported requirement files match `pyproject.toml`.
 - `zox run docs` builds the documentation. Run it when you change a notebook.
-- `npx markdownlint-cli2 '*.md' 'docs/**/*.md'` lints the Markdown, which `zox run lint` does not.
+- `zox run markdownlint` lints the Markdown, which `zox run lint` does not. `zox run linkcheck` checks the links, and
+  a dead link fails it, which CI allows. Both need Node for `npx` and are not in the default set.
 
 ## Integration
 
