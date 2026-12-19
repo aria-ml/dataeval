@@ -64,6 +64,17 @@ def docs(session):
 """
 
 
+ZOX = """[env]
+LANG = "C"
+
+[tasks.test]
+commands = [["pytest"]]
+
+[tasks.docs]
+commands = [["sphinx-build"]]
+"""
+
+
 @pytest.fixture
 def checkout(tmp_path: Path) -> Path:
     subprocess.run(["git", "init", "--quiet", str(tmp_path)], check=True)
@@ -86,6 +97,7 @@ def checkout(tmp_path: Path) -> Path:
     ):
         write(tmp_path, name)
     write(tmp_path, "noxfile.py", NOX)
+    write(tmp_path, "zox.toml", ZOX)
     shutil.copyfile(ROOT / SCRIPT, tmp_path / SCRIPT)
     write(tmp_path, ".gitignore", "__pycache__/\n_version.py\n.jupyter_cache/\n")
     subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
@@ -326,6 +338,37 @@ def test_unparsable_noxfile_requires_clean_build(checkout: Path):
     result = run(checkout, "check")
     assert result.returncode == 1
     assert "Cannot parse noxfile.py" in result.stdout
+
+
+def test_repository_zox_toml_parses():
+    # The fixture is TOML 1.0; zox also accepts 1.1, whose multi-line inline tables tomllib rejects.
+    cache_inputs.zox_digest((ROOT / "zox.toml").read_text())
+
+
+def test_zox_digest_reads_only_env_and_docs():
+    digest = cache_inputs.zox_digest
+    base = digest(ZOX)
+    assert digest(ZOX.replace('[["pytest"]]', '[["pytest", "-x"]]')) == base
+    assert digest("# a comment\n" + ZOX.replace(" = ", "=")) == base
+    assert digest(ZOX.replace('[["sphinx-build"]]', '[["sphinx-build", "-W"]]')) != base
+    assert digest(ZOX.replace('"C"', '"en"')) != base
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "code"),
+    [('[["pytest"]]', '[["pytest", "-x"]]', 0), ('[["sphinx-build"]]', '[["sphinx-build", "-W"]]', 1)],
+)
+def test_zox_toml_edits_force_a_clean_build_only_in_env_and_docs(checkout: Path, old: str, new: str, code: int):
+    path = checkout / "zox.toml"
+    path.write_text(path.read_text().replace(old, new))
+    assert run(checkout, "check").returncode == code
+
+
+def test_unparsable_zox_toml_requires_clean_build(checkout: Path):
+    write(checkout, "zox.toml", "[env\n")
+    result = run(checkout, "check")
+    assert result.returncode == 1
+    assert "Cannot parse zox.toml" in result.stdout
 
 
 def test_manifest_from_before_this_change_requires_one_clean_build(checkout: Path):
