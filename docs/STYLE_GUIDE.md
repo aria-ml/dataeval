@@ -149,7 +149,7 @@ Rules (review):
   ignores line length in `docs/source/notebooks`, so `docs/tests/test_notebook_structure.py` checks it. It skips a table
   row, the three metadata lines of a tutorial, which stay on one line each, and a line that is one unbreakable token,
   such as a long URL.
-- Run `uv run nox -s lint` before you push. It runs `ruff`, `codespell` and `typos`.
+- Run `zox run lint` before you push. It runs `ruff`, `codespell` and `typos`.
 
 ## Structure a tutorial
 
@@ -488,7 +488,7 @@ Rules:
 - Write the notebook as a `py:percent` script in `docs/source/notebooks`. The `.py` file is the committed source. The
   `.ipynb` file is generated and ignored by git.
 - Copy the header from a neighboring notebook, including its `jupytext_version`.
-- Do not run `nox -s docsync`. It rewrites every notebook, including ones you did not touch. `uv run nox -s docs`
+- Do not run `zox run docsync`. It rewrites every notebook, including ones you did not touch. `zox run docs`
   converts the scripts for you.
 - Import from the public modules shown in the API reference. Never import from a module whose name starts with an
   underscore.
@@ -542,7 +542,7 @@ In a how-to, the visible sections show the task and the assertion cells hold the
 - Do not let the prose depend on output that varies between machines, such as paths, timings, the device or training
   results.
 - The notebook cache is keyed on the code cells, comments included. Editing a code comment re-executes that notebook
-  in the next build. A change in `src/` does not invalidate the cache locally, so run `uv run nox -e docs -- clean`
+  in the next build. A change in `src/` does not invalidate the cache locally, so run `zox run docs --clean`
   when a library change could alter outputs.
 
 ## Create embeddings the standard way
@@ -650,7 +650,7 @@ you re-wrap a paragraph by script, stop at fence lines, or the script joins them
 - Use numpydoc. Write full blocks (Parameters, Returns, Raises, Notes, Example) on every public member, including
   dunder methods and property setters. Give the reason for a design choice in the docstring.
 - Write a one-line summary, or a short paragraph, on a private member. Do not add Parameters or Returns sections.
-- Run the examples in docstrings with `uv run nox -s doctest`, and pass `batch_size=` to `Embeddings` in them.
+- Run the examples in docstrings with `zox run doctest`, and pass `batch_size=` to `Embeddings` in them.
 - Edit a public docstring only when its content is wrong, and say in the merge request that the edit is a correctness
   fix.
 
@@ -660,14 +660,14 @@ Run the checks that apply before you open a merge request.
 
 | Command | What it checks |
 | ------- | -------------- |
-| `uv run nox -s lint` | `ruff`, `codespell` (American spelling) and `typos` |
-| `uv run nox -s doctest -- docs/tests` | The documentation tests: reST roles in Markdown, fence closing, role targets, deprecated documentation, cited sources, the quickstart and "New in" code, the notebook cache inputs, the reading level and math of the concept pages and the section that links their technical pages, the values their figures quote, and the headings, template sections, Next steps, voice, emphasis and line width of the notebooks |
-| `uv run nox -s type` | `pyright` over `src`, `tests`, `verification`, `docs/tests` and `docs/source/notebooks`. Run it after you change a code cell in a notebook or a test, because it checks them too |
+| `zox run lint` | `ruff`, `codespell` (American spelling) and `typos` |
+| `zox run doctest -- docs/tests` | The documentation tests: reST roles in Markdown, fence closing, role targets, deprecated documentation, cited sources, the quickstart and "New in" code, the notebook cache inputs, the reading level and math of the concept pages and the section that links their technical pages, the values their figures quote, and the headings, template sections, Next steps, voice, emphasis and line width of the notebooks |
+| `zox run type` | `pyright` over `src`, `tests`, `verification`, `docs/tests` and `docs/source/notebooks`. Run it after you change a code cell in a notebook or a test, because it checks them too |
 | `npx --yes markdownlint-cli2 '*.md' 'docs/**/*.md' '#node_modules'` | The Markdown rules that CI enforces, such as 120 columns, one blank line between blocks and no repeated heading in a page. Run it after every change to a `.md` file. It needs Node, and `npx` fetches the tool on first use |
-| `uv run nox -s docs` | Converts the notebooks, executes the ones whose code cells changed, runs their assertions and builds the site with `--fail-on-warning`, which catches broken links, anchors and toctree entries |
-| `uv run nox -s docs -- skip` | The same build without executing notebooks, for a change to prose only |
-| `uv run nox -e docs -- clean` | Clears the notebook cache and re-executes everything, for a library change that could alter outputs |
-| `uv run nox -s doctest` | The examples in docstrings, and the documentation tests |
+| `zox run docs` | Converts the notebooks, executes the ones whose code cells changed, runs their assertions and builds the site with `--fail-on-warning`, which catches broken links, anchors and toctree entries |
+| `zox run docs --skip` | The same build without executing notebooks, for a change to prose only |
+| `zox run docs --clean` | Clears the notebook cache and re-executes everything, for a library change that could alter outputs |
+| `zox run doctest` | The examples in docstrings, and the documentation tests |
 
 What is not automated today: how plain and directive a sentence is, whether bold marks a first mention, what a heading
 or a Next steps description says, the choice of Next steps links, the `See this in practice` lists of the concept

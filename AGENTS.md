@@ -6,7 +6,7 @@ decision or a real failure in this project.
 
 The detailed rules live in their own files. This file points to them and does not repeat them:
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): environment setup and the nox sessions.
+- [CONTRIBUTING.md](CONTRIBUTING.md): environment setup and the zox tasks.
 - [BRANCHING.md](BRANCHING.md): branches, commit prefixes, releases and backports.
 - [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md): how documentation, notebooks and docstrings are written.
 - [docs/RELEASE.md](docs/RELEASE.md): notebooks, the docs build and the release jobs.
@@ -60,7 +60,7 @@ A study that backs a public claim must be reproducible by someone else.
   repository. This repository is public. Its pages describe each study's data, method and results in their own words
   and never link to the meta repo.
 - Requirements and their test cases live in [verification/registry.yaml](verification/registry.yaml). When a feature
-  changes what a requirement covers, update its steps and run `nox -s verify`.
+  changes what a requirement covers, update its steps and run `zox run verify -m python=3.14`.
 
 ### Untrusted data
 
@@ -119,18 +119,21 @@ Anything larger than a small change starts with a design that the maintainer app
 
 ### Verify
 
-Run the sessions CI runs, one at a time. Several at once can run out of memory.
+Run the tasks CI runs with `zox run TASK`. A bare `zox` runs the default set: `test` and `type` on Python 3.14,
+`deps`, `lint`, `doctest` and `check`. zox runs tasks in parallel, and several at once can run out of memory, so pass
+`--parallel 1` to run them one at a time. A task with a Python matrix (`test`, `type` and `verify`) runs on every
+supported Python unless you pick one, as in `zox run test -m python=3.14`.
 
-- `nox -s test` runs the unit and integration tests, including the ffmpeg tests, and skips the `cuda` ones.
-- `nox -s type` runs pyright over the whole project, tests and notebooks included, on every supported Python, and
+- `zox run test` runs the unit and integration tests, including the ffmpeg tests, and skips the `cuda` ones.
+- `zox run type` runs pyright over the whole project, tests and notebooks included, on every supported Python, and
   fails if public type completeness falls to 90% or below. A clean `pyright src` is not enough.
-- `nox -s deps` runs the unit tests on the oldest Python with the lowest direct dependencies, such as polars 1.0.0.
-- `nox -s lint` runs ruff, codespell and typos. It also reformats files, so check `git status` afterwards.
-- `nox -s doctest` runs the docstring examples and the documentation tests in `docs/tests`. `nox -s test` does not
+- `zox run deps` runs the unit tests on the oldest Python with the lowest direct dependencies, such as polars 1.0.0.
+- `zox run lint` runs ruff, codespell and typos. It also reformats files, so check `git status` afterwards.
+- `zox run doctest` runs the docstring examples and the documentation tests in `docs/tests`. `zox run test` does not
   run those.
-- `nox -s check` confirms the lock file and the exported requirement files match `pyproject.toml`.
-- `nox -s docs` builds the documentation. Run it when you change a notebook.
-- `npx markdownlint-cli2 '*.md' 'docs/**/*.md'` lints the Markdown, which `nox -s lint` does not.
+- `zox run check` confirms the lock file and the exported requirement files match `pyproject.toml`.
+- `zox run docs` builds the documentation. Run it when you change a notebook.
+- `npx markdownlint-cli2 '*.md' 'docs/**/*.md'` lints the Markdown, which `zox run lint` does not.
 
 ## Integration
 
@@ -257,8 +260,8 @@ it. The practices below are the ones agents most often get wrong.
   [.gitlab/ci/security.yml](.gitlab/ci/security.yml) to make a finding go away.
 - Releases publish to PyPI through Trusted Publishing with PEP 740 attestations
   ([.github/workflows/publish.yml](.github/workflows/publish.yml)). Do not add a long-lived upload token.
-- Install from the lock file with `uv sync --frozen`. Tag dependency changes `[deps]`, and confirm `nox -s check` and
-  `nox -s deps` pass.
+- Install from the lock file with `uv sync --frozen`. Tag dependency changes `[deps]`, and confirm `zox run check` and
+  `zox run deps` pass.
 - Do not disable a check, a scan or commit signing to get a pipeline to pass.
 - The shared CI components are maintained outside this repository. Change them there, through their own merge request.
 - Scope `git filter-repo --message-callback` with `--refs`. Without it, the callback rewrites the whole history.

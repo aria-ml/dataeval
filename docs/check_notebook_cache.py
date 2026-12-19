@@ -156,8 +156,8 @@ def check_cache_status(docs_source_dir: Path = Path("docs/source")):
         print(f"\nNotebooks that need execution ({len(needs_execution)}):")
         for nb in needs_execution:
             print(f"  - {nb}")
-        print("\nTo update the cache, run: nox -e docs")
-        print("To clear the cache completely, run: nox -e docs -- clean")
+        print("\nTo update the cache, run: zox run docs")
+        print("To clear the cache completely, run: zox run docs --clean")
         return False
     print("\n✓ All notebooks are cached and up to date!")
     return True

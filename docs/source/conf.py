@@ -79,7 +79,7 @@ suppress_warnings = ["autoapi.python_import_resolution"]
 # Intersphinx cross-references to external libraries.
 #
 # IMPORTANT: the *locations* (second element) must be LOCAL files pre-fetched by
-# docs/fetch-intersphinx-inventories.py (run automatically by the nox `docs` session,
+# docs/fetch-intersphinx-inventories.py (run automatically by the zox `docs` task,
 # with retries + a CI cache). The build reads them from disk and never makes live
 # network calls, so intermittent DNS/connect failures can't fail the docs build.
 # The target URI (first element) stays remote — it only controls the external

@@ -8,7 +8,7 @@ also reach subprocesses and can be overridden for local experiments.
 Pins the Numba disk cache to a single location for the whole suite. Numba reads
 ``NUMBA_CACHE_DIR`` when it is first imported and otherwise writes cache entries
 into the ``__pycache__`` beside each source file, which splits the cache between
-``nox`` runs and bare ``pytest`` runs and puts build artifacts under ``src/``.
+``zox`` runs and bare ``pytest`` runs and puts build artifacts under ``src/``.
 This module is imported before ``tests.conftest``, and dataeval delays every
 Numba import to first use, so the setting always lands in time.
 
