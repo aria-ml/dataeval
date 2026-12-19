@@ -1,0 +1,208 @@
+# The project's tasks. A bare `zox` runs the default set: test and type on Python 3.14, deps, lint, doctest and check.
+# CI runs every Python with `-m python=X.Y`. Locally `lint` fixes files, so every task that reads the code waits for
+# it; with CI set, `lint` only checks. `zox dev` builds the .venv you work in.
+#
+# This file stays TOML 1.0: docs/notebook_cache_inputs.py reads it with tomllib, so an inline table stays on one line.
+
+[env]  # every task; a task's own env wins. Each keeps a value set on the host.
+NUMBA_CACHE_DIR = { value = "{root}/.numba-cache", unless = { env.NUMBA_CACHE_DIR = true } }
+NUMBA_ENABLE_CACHING = { value = "1", unless = { env.NUMBA_ENABLE_CACHING = true } }
+# Thread pools (torch through OpenMP, BLAS, numba) default to one thread per CPU on the machine; size them to the
+# task's CPUs instead, so a task does not crowd out the others zox runs beside it.
+OMP_NUM_THREADS = { value = "{cpus}", unless = { env.OMP_NUM_THREADS = true } }
+MKL_NUM_THREADS = { value = "{cpus}", unless = { env.MKL_NUM_THREADS = true } }
+OPENBLAS_NUM_THREADS = { value = "{cpus}", unless = { env.OPENBLAS_NUM_THREADS = true } }
+NUMBA_NUM_THREADS = { value = "{cpus}", unless = { env.NUMBA_NUM_THREADS = true } }
+
+[dev]  # what `zox dev` builds: the project editable with uv's default groups, and the PyTorch and ONNX build you pick
+python = "{opt.python}"
+extras = ["{opt.device}", { add = ["onnx"], when = { opt.device = "cpu" }, else = ["onnx-{opt.device}"] }]
+
+[dev.options]
+python = { choices = ["3.11", "3.12", "3.13", "3.14"], default = "3.11", help = "Python version" }
+device = { choices = ["cpu", "cu126", "cu130"], default = [{ file = ".cuda-version" }, "cpu"], help = "PyTorch build" }
+
+[tasks.lint]
+package = "none"
+groups = ["lint"]
+options.check = { type = "flag", default = { env = "CI" }, help = "Check formatting instead of fixing it" }
+commands = [
+  ["ruff", "check", "--preview", "--show-fixes", "--exit-non-zero-on-fix", "--fix"],
+  ["ruff", "format", "--preview", { add = ["--check"], when = { opt.check = true }, else = ["."] }],
+  ["codespell"],
+  ["typos"],
+]
+
+[tasks.check]
+python = "3.11"
+package = "none"
+groups = ["lock"]
+commands = [
+  ["uv", "lock", "--check"],
+  ["python", "scripts/export_dependencies.py"],
+  ["git", "diff", "--exit-code", "--", "requirements.cpu.txt", "requirements.cu126.txt", "requirements.cu130.txt",
+   "requirements.dev.txt", "environment.yml"],
+]
+
+[tasks.lock]
+default = false
+env_mode = "frozen"
+python = "3.11"
+package = "none"
+groups = ["lock"]
+options.upgrade = { type = "flag", help = "Upgrade every locked dependency" }
+commands = [
+  ["uv", "lock", { add = ["--upgrade"], when = { opt.upgrade = true } }],
+  ["python", "scripts/export_dependencies.py"],
+]
+
+[tasks.test]
+package = "editable"
+matrix = { python = ["3.11", "3.12", "3.13", "3.14"] }
+default = { matrix.python = "3.14" }  # a bare `zox` runs the newest supported Python; CI runs each with `-m python=X.Y`
+depends_on = [{ task = "lint", when = { env.CI = [false, ""] } }]  # CI unset or empty, as lint's `check` reads it
+groups = ["test-onnx"]
+extras = ["cpu", "opencv", "ontology", "onnx"]
+options.workers = { type = "int", default = [{ env = "TEST_WORKERS" }, 4], help = "pytest-xdist workers" }
+options.clear-cache = { type = "flag", help = "Delete the Numba cache first" }
+cpus = "{opt.workers}"
+commands = [
+  { argv = ["sh", "-c", "rm -rf \"$NUMBA_CACHE_DIR\""], when = { opt.clear-cache = true } },
+  # Small batches let one module's expensive calibration cases spread across workers.
+  ["pytest", "-m", "not cuda", "-q", "-n", "{cpus}", "--dist", "load", "--maxschedchunk=10",
+   "--cov", "--junitxml=output/junit.{matrix.python}.xml",
+   "--cov-report", "term-missing",
+   "--cov-report", "xml:output/coverage.{matrix.python}.xml",
+   "--cov-report", "html:output/htmlcov.{matrix.python}",
+   "{posargs}"],
+]
+
+[tasks.test.env]
+COVERAGE_FILE = "output/.coverage.{matrix.python}"  # so parallel cells keep their own data
+OMP_NUM_THREADS = "1"  # each of the {cpus} xdist workers gets one thread
+MKL_NUM_THREADS = "1"
+OPENBLAS_NUM_THREADS = "1"
+NUMBA_NUM_THREADS = "1"
+
+[tasks.doctest]
+package = "editable"
+depends_on = [{ task = "lint", when = { env.CI = [false, ""] } }]  # CI unset or empty, as lint's `check` reads it
+groups = ["test-onnx"]
+extras = ["cpu", "opencv", "onnx"]
+cpus = "auto"  # its examples train torch models, whose threads stall beside other work (28 s alone on 4 CPUs, 133 s beside test on 8)
+commands = [
+  ["pytest", "-q", "--doctest-modules", "--doctest-continue-on-failure", "--disable-warnings", "{posargs}",
+   { add = ["src/dataeval", "docs/tests"], unless = { posargs = true } }],
+]
+
+[tasks.deps]  # the oldest Python with the lowest direct dependencies
+python = "3.11"
+env_mode = "resolved"
+resolution = "lowest-direct"
+package = "wheel"
+depends_on = [{ task = "lint", when = { env.CI = [false, ""] } }]  # CI unset or empty, as lint's `check` reads it
+extras = ["cpu"]
+options.workers = { type = "int", default = [{ env = "TEST_WORKERS" }, 4], help = "pytest-xdist workers" }
+cpus = "{opt.workers}"
+env = { OMP_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OPENBLAS_NUM_THREADS = "1", NUMBA_NUM_THREADS = "1" }  # per worker
+commands = [
+  # The lowest-direct resolve holds the project's own dependencies to their minimums. The test tools go in after it, at
+  # their latest versions: a floor stated in `packages` would also pin pytest and pytest-xdist to theirs.
+  ["uv", "pip", "install", "pytest", "pytest-xdist"],
+  ["pytest", "-q", "-n", "{cpus}", "--dist", "load", "--maxschedchunk=10", "-m", "not (optional or ffmpeg)"],
+]
+
+[tasks.type]
+package = "editable"
+matrix = { python = ["3.11", "3.12", "3.13", "3.14"] }
+default = { matrix.python = "3.14" }  # a bare `zox` runs the newest supported Python; CI runs each with `-m python=X.Y`
+depends_on = [{ task = "lint", when = { env.CI = [false, ""] } }]  # CI unset or empty, as lint's `check` reads it
+groups = ["type"]
+extras = ["cpu", "opencv", "ontology", "onnx"]
+# pyright runs on node, whose default 1.8 GB heap the type cache outgrows on the 3200 MiB CI runner (exit 250).
+env = { NODE_OPTIONS = "--max-old-space-size=2176" }
+commands = [
+  ["pyright", "--stats"],
+  ["python", "scripts/type_completeness.py"],
+]
+
+[tasks.verify]  # FR/NFR compliance
+default = false
+package = "wheel"  # the wheel build runs hatch-vcs, which writes _version.py
+matrix = { python = ["3.11", "3.12", "3.13", "3.14"] }
+depends_on = [{ task = "lint", when = { env.CI = [false, ""] } }]  # CI unset or empty, as lint's `check` reads it
+groups = ["verify"]
+extras = ["cpu", "onnx", "opencv"]
+cpus = "auto"  # the cells share output/verification_report.json, so they run one at a time
+commands = [
+  ["pytest", "verification/", "-q", "--tb=short", "--junitxml=output/verify.{matrix.python}.xml", "{posargs}"],
+  ["python", "verification/generate_metarepo.py"],
+]
+
+[tasks.docs]  # `--skip` builds without executing notebooks; `--clean` clears the jupyter cache first
+default = false
+package = "editable"
+python = "{opt.python}"
+depends_on = [{ task = "lint", when = { env.CI = [false, ""] } }]  # CI unset or empty, as lint's `check` reads it
+groups = ["docs"]
+extras = ["{opt.device}", "opencv", { add = ["onnx"], when = { opt.device = "cpu" }, else = ["onnx-{opt.device}"] }]
+options.python = { default = [{ env = "DOCS_PYTHON_VERSION" }, "3.11"], help = "Python to build with" }
+options.skip = { type = "flag", help = "Build without executing notebooks" }
+options.clean = { type = "flag", help = "Clear the jupyter cache to re-execute every notebook" }
+options.charts = { type = "flag", help = "Regenerate the charts first" }
+# Commands as tables, so this file stays TOML 1.0: docs/notebook_cache_inputs.py reads it with tomllib.
+[[tasks.docs.commands]]
+argv = ["python", "docs/generate_charts.py", "--data-file", "docs/charts.json", "--output-dir",
+        "docs/source/_static/charts", "--include-js", "cdn", "--quiet"]
+when = { opt.charts = true }
+allow_failure = true
+
+[[tasks.docs.commands]]  # py:percent scripts are the source of truth; jupytext expands the pattern itself.
+argv = ["jupytext", "--to", "notebook", "--update", "docs/source/notebooks/*.py"]
+
+[[tasks.docs.commands]]
+argv = ["rm", "-rf", "docs/source/.jupyter_cache"]
+when = { opt.clean = true }
+
+[[tasks.docs.commands]]  # Cached notebook results from the orphan artifact branch, unless CI restored them already.
+argv = ["bash", "docs/fetch-docs-cache.sh"]
+when = { opt.skip = false, opt.clean = false, env.DOCS_CACHE_RESTORED = [false, ""] }
+
+[[tasks.docs.commands]]  # Inventories on disk, so an intermittent network blip cannot fail the build.
+argv = ["python", "docs/fetch-intersphinx-inventories.py", "--conf", "docs/source/conf.py", "--src-dir", "docs/source"]
+
+[[tasks.docs.commands]]
+argv = ["rm", "-rf", "output/docs"]
+
+[[tasks.docs.commands]]
+argv = ["python", "../../docs/check_notebook_cache.py", "--fix"]
+cwd = "docs/source"
+unless = { opt.skip = true }
+
+[[tasks.docs.commands]]
+argv = ["sphinx-build", "--fail-on-warning", "--keep-going", "--fresh-env", "--show-traceback", "--builder", "html",
+        "--doctree-dir", "../build/doctrees", "--define", "language=en", ".", "../../output/docs/html"]
+cwd = "docs/source"
+
+[tasks.docs.commands.env]  # The kernel environment; an edit here re-executes every notebook (docs/notebook_cache_inputs.py).
+LANG = "C"
+PYTORCH_CUDA_ALLOC_CONF = "expandable_segments:True"
+PYDEVD_DISABLE_FILE_VALIDATION = "1"
+IPYTHONDIR = "{root}/docs/source/.ipython"
+NB_EXECUTION_MODE_OVERRIDE = { value = "off", when = { opt.skip = true } }
+
+[[tasks.docs.commands]]
+argv = ["python", "../../docs/check_notebook_cache.py", "--clean"]
+cwd = "docs/source"
+unless = { opt.skip = true }
+
+[tasks.docs.options.device]
+choices = ["cpu", "cu126", "cu130"]
+default = [{ env = "DATAEVAL_NOX_UV_EXTRAS_OVERRIDE" }, { dev = "device" }, { file = ".cuda-version" }, "cpu"]
+help = "PyTorch build to install"
+
+[tasks.docsync]  # `-- adopt [stem ...]` or `-- prune [stem ...]` handles orphan .ipynb files
+default = false
+package = "none"
+groups = ["docsync"]
+commands = [["python", "scripts/docsync.py", "{posargs}"]]
