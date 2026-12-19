@@ -663,7 +663,7 @@ Run the checks that apply before you open a merge request.
 | `zox run lint` | `ruff`, `codespell` (American spelling) and `typos` |
 | `zox run doctest -- docs/tests` | The documentation tests: reST roles in Markdown, fence closing, role targets, deprecated documentation, cited sources, the quickstart and "New in" code, the notebook cache inputs, the reading level and math of the concept pages and the section that links their technical pages, the values their figures quote, and the headings, template sections, Next steps, voice, emphasis and line width of the notebooks |
 | `zox run type` | `pyright` over `src`, `tests`, `verification`, `docs/tests` and `docs/source/notebooks`. Run it after you change a code cell in a notebook or a test, because it checks them too |
-| `npx --yes markdownlint-cli2 '*.md' 'docs/**/*.md' '#node_modules'` | The Markdown rules that CI enforces, such as 120 columns, one blank line between blocks and no repeated heading in a page. Run it after every change to a `.md` file. It needs Node, and `npx` fetches the tool on first use |
+| `zox run markdownlint` | The Markdown rules that CI enforces, such as 120 columns, one blank line between blocks and no repeated heading in a page. Run it after every change to a `.md` file. It needs Node, and `npx` fetches the tool on first use |
 | `zox run docs` | Converts the notebooks, executes the ones whose code cells changed, runs their assertions and builds the site with `--fail-on-warning`, which catches broken links, anchors and toctree entries |
 | `zox run docs --skip` | The same build without executing notebooks, for a change to prose only |
 | `zox run docs --clean` | Clears the notebook cache and re-executes everything, for a library change that could alter outputs |
