@@ -6,8 +6,6 @@ variables:
   UV_LINK_MODE: copy
   UV_IMAGE: ghcr.io/astral-sh/uv
   UV_BASE_LAYER: bookworm
-  # The task runner. Every job runs it as `uvx zox@$ZOX_VERSION`, so a new release reaches CI only through this line.
-  ZOX_VERSION: '0.2.0'
   # Kept in the checkout so the test job can persist it via `cache:`. The test
   # suite warms it; see tests/fixtures/numba_cache.py.
   NUMBA_CACHE_DIR: .numba-cache

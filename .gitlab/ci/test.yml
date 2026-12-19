@@ -7,7 +7,7 @@ lint:
     - if: $CI_MERGE_REQUEST_EVENT_TYPE == 'merge_train'
     - !reference [.rules_main_mr, rules]
   script:
-    - uvx zox@$ZOX_VERSION run lint
+    - uvx zox run lint
 
 minimum install:
   tags:
@@ -19,7 +19,7 @@ minimum install:
     PYTHON_VERSION: '3.11'
     TEST_WORKERS: '2'  # as `test` on this runner
   script:
-    - uvx zox@$ZOX_VERSION run deps
+    - uvx zox run deps
 
 typecheck:
   tags:
@@ -32,7 +32,7 @@ typecheck:
       when: never
     - !reference [.rules_main_mr_types, rules]
   script:
-    - uvx zox@$ZOX_VERSION run type -m python=$PYTHON_VERSION
+    - uvx zox run type -m python=$PYTHON_VERSION
 
 test:
   tags:
@@ -53,7 +53,7 @@ test:
     # clips with ffmpeg/ffprobe (see tests/fixtures/videos.py).
     - apt-get update -qq && apt-get install -qq -y --no-install-recommends ffmpeg > /dev/null
   script:
-    - uvx zox@$ZOX_VERSION run test -m python=$PYTHON_VERSION -- $TEST_ARGS
+    - uvx zox run test -m python=$PYTHON_VERSION -- $TEST_ARGS
   cache:
     # `extends` replaces list values, so the uv cache from .zox is repeated here.
     - key:
@@ -94,7 +94,7 @@ verify:
   variables:
     SETUPTOOLS_SCM_PRETEND_VERSION: '0.0.0'
   script:
-    - uvx zox@$ZOX_VERSION run verify -m python=$PYTHON_VERSION
+    - uvx zox run verify -m python=$PYTHON_VERSION
   artifacts:
     reports:
       junit: output/verify.*.xml
@@ -107,4 +107,4 @@ verify lock:
     - .zox
     - .rules_main_mr_deps
   script:
-    - uvx zox@$ZOX_VERSION run check
+    - uvx zox run check

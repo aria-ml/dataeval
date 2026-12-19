@@ -14,8 +14,6 @@ env:
   UV_CACHE_DIR: /tmp/.uv-cache
   FORCE_COLOR: '1'
   PYTHON_DEFAULT: '3.13'
-  # The task runner. Every job runs it as `uvx zox@$ZOX_VERSION`, so a new release reaches CI only through this line.
-  ZOX_VERSION: '0.2.0'
 
 jobs:
   verify-lock:
@@ -41,7 +39,7 @@ jobs:
           cache-dependency-glob: "uv.lock"
 
       - name: Verify lock file
-        run: uvx zox@$ZOX_VERSION run check
+        run: uvx zox run check
 
   lint:
     name: Lint
@@ -61,7 +59,7 @@ jobs:
           cache-dependency-glob: "uv.lock"
 
       - name: Run lint
-        run: uvx zox@$ZOX_VERSION run lint
+        run: uvx zox run lint
 
   minimum-dependencies:
     name: Minimum Dependencies
@@ -81,7 +79,7 @@ jobs:
           cache-dependency-glob: "uv.lock"
 
       - name: Run minimum install test
-        run: uvx zox@$ZOX_VERSION run deps
+        run: uvx zox run deps
 
   typecheck:
     name: Type Check (Python ${{ matrix.python-version }})
@@ -105,7 +103,7 @@ jobs:
           cache-dependency-glob: "uv.lock"
 
       - name: Run type check
-        run: uvx zox@$ZOX_VERSION run type -m python=${{ matrix.python-version }}
+        run: uvx zox run type -m python=${{ matrix.python-version }}
 
   test:
     name: Test (Python ${{ matrix.python-version }})
@@ -132,7 +130,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -qq -y --no-install-recommends ffmpeg > /dev/null
 
       - name: Run tests
-        run: uvx zox@$ZOX_VERSION run test -m python=${{ matrix.python-version }}
+        run: uvx zox run test -m python=${{ matrix.python-version }}
 
       - name: Upload coverage reports
         uses: actions/upload-artifact@v4
@@ -172,7 +170,7 @@ jobs:
   #         cache-dependency-glob: "uv.lock"
 
   #     - name: Run verification tests
-  #       run: uvx zox@$ZOX_VERSION run verify -m python=${{ matrix.python-version }}
+  #       run: uvx zox run verify -m python=${{ matrix.python-version }}
 
   #     - name: Upload verification report
   #       uses: actions/upload-artifact@v4
