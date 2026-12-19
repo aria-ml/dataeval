@@ -32,15 +32,11 @@ from pathlib import Path
 #   the CI YAML files       the Python version, extras, runner tag and image name are tracked as environment values
 #   docs/source/conf.py     sets no kernel environment, and a failing notebook still fails the build
 #   jupytext.toml, the two docs cache scripts   file pairing and tooling
-#   other nox sessions      see IGNORED_SESSIONS
 #   other zox.toml tasks    only the project [env] table and [tasks.docs] are hashed (see zox_digest)
 # Not tracked and not detectable here: imports the static analysis cannot see, a mutable image tag, and packages
 # fetched at run time. The nightly clean, version-tag builds and the `DOCS_CLEAN` variable are the backstops.
-INPUT_PATHS = ("src", "uv.lock", "noxfile.py", "zox.toml", "docs/datasets.toml")
+INPUT_PATHS = ("src", "uv.lock", "zox.toml", "docs/datasets.toml")
 INPUT_ENV = ("DOCS_PYTHON_VERSION", "DATAEVAL_NOX_UV_EXTRAS_OVERRIDE", "DOCS_RUNNER_TAG", "CI_JOB_IMAGE")
-# Sessions the docs job never runs. An edit to one of them must not re-execute the notebooks. A session
-# that is not listed counts as relevant, so a new session costs one extra clean build until it is listed.
-IGNORED_SESSIONS = ("dev", "test", "verify", "type", "deps", "lint", "doctest", "lock", "docsync", "check")
 MANIFEST = Path("docs/source/.jupyter_cache/execution-inputs.json")
 CACHE = MANIFEST.parent
 NOTEBOOKS = Path("docs/source/notebooks")
@@ -102,20 +98,6 @@ def closure(seeds: set[str], graph: dict[str, set[str]]) -> set[str]:
     return seen
 
 
-def noxfile_digest(text: str) -> str:
-    """Hash `noxfile.py` without the sessions in `IGNORED_SESSIONS`, which the docs job never runs.
-
-    Module-level code, helpers, the `docs` session and any unlisted session stay in. The digest hashes
-    raw source lines, so it does not depend on the Python version. Raises `SyntaxError` if `text` does not parse.
-    """
-    dropped: set[int] = set()
-    for node in ast.parse(text).body:
-        if isinstance(node, ast.FunctionDef) and node.name in IGNORED_SESSIONS and node.decorator_list:
-            dropped.update(range(node.decorator_list[0].lineno, (node.end_lineno or node.lineno) + 1))
-    kept = "".join(line for number, line in enumerate(text.splitlines(keepends=True), start=1) if number not in dropped)
-    return hashlib.sha256(kept.encode()).hexdigest()
-
-
 def zox_digest(text: str) -> str:
     """Hash the parts of `zox.toml` the docs job reads: the project `[env]` table and `[tasks.docs]`.
 
@@ -131,7 +113,7 @@ def zox_digest(text: str) -> str:
 def execution_inputs(root: Path) -> dict:
     """Hash tracked and new, non-ignored inputs, including working-tree edits.
 
-    Raises `ValueError` if `noxfile.py` or `zox.toml` cannot be parsed, because its digest cannot be trusted.
+    Raises `ValueError` if `zox.toml` cannot be parsed, because its digest cannot be trusted.
     """
     names = (
         subprocess
@@ -147,11 +129,6 @@ def execution_inputs(root: Path) -> dict:
         for name in sorted(set(names) - {""})
         if (root / name).is_file()
     }
-    if "noxfile.py" in files:
-        try:
-            files["noxfile.py"] = noxfile_digest((root / "noxfile.py").read_text())
-        except (SyntaxError, UnicodeDecodeError) as error:
-            raise ValueError(f"Cannot parse noxfile.py: {error}") from error
     if "zox.toml" in files:
         try:
             files["zox.toml"] = zox_digest((root / "zox.toml").read_text())

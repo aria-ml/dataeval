@@ -48,22 +48,6 @@ def run(root: Path, action: str, **env: str) -> subprocess.CompletedProcess:
     )
 
 
-NOX = """import nox
-
-DOCS_ENVS = {"LANG": "C"}
-
-
-@nox.session
-def test(session):
-    session.run("pytest")
-
-
-@nox.session
-def docs(session):
-    session.run("sphinx-build")
-"""
-
-
 ZOX = """[env]
 LANG = "C"
 
@@ -82,7 +66,6 @@ def checkout(tmp_path: Path) -> Path:
         "src/dataeval/example.py",
         "uv.lock",
         "pyproject.toml",
-        "noxfile.py",
         ".cuda-version",
         ".gitlab-ci.yml",
         ".gitlab/ci/base.yml",
@@ -96,7 +79,6 @@ def checkout(tmp_path: Path) -> Path:
         "tests/example.py",
     ):
         write(tmp_path, name)
-    write(tmp_path, "noxfile.py", NOX)
     write(tmp_path, "zox.toml", ZOX)
     shutil.copyfile(ROOT / SCRIPT, tmp_path / SCRIPT)
     write(tmp_path, ".gitignore", "__pycache__/\n_version.py\n.jupyter_cache/\n")
@@ -312,34 +294,6 @@ def test_closure_follows_edges_and_tolerates_cycles():
     assert cache_inputs.closure({"c"}, graph) == {"c"}
 
 
-def test_noxfile_digest_ignores_listed_sessions_only():
-    digest = cache_inputs.noxfile_digest
-    base = digest(NOX)
-    assert digest(NOX.replace('"pytest"', '"pytest", "-x"')) == base
-    assert digest(NOX.replace('"sphinx-build"', '"sphinx-build", "-W"')) != base
-    assert digest(NOX.replace('"C"', '"en"')) != base
-    assert digest(NOX + "\n\n@nox.session\ndef brand_new(session):\n    pass\n") != base
-    with pytest.raises(SyntaxError):
-        digest("def (")
-
-
-@pytest.mark.parametrize(
-    ("old", "new", "code"),
-    [('"pytest"', '"pytest", "-x"', 0), ('"sphinx-build"', '"sphinx-build", "-W"', 1), ('"C"', '"en"', 1)],
-)
-def test_noxfile_edits_force_a_clean_build_only_outside_ignored_sessions(checkout: Path, old: str, new: str, code: int):
-    path = checkout / "noxfile.py"
-    path.write_text(path.read_text().replace(old, new))
-    assert run(checkout, "check").returncode == code
-
-
-def test_unparsable_noxfile_requires_clean_build(checkout: Path):
-    write(checkout, "noxfile.py", "def (\n")
-    result = run(checkout, "check")
-    assert result.returncode == 1
-    assert "Cannot parse noxfile.py" in result.stdout
-
-
 def test_repository_zox_toml_parses():
     # The fixture is TOML 1.0; zox also accepts 1.1, whose multi-line inline tables tomllib rejects.
     cache_inputs.zox_digest((ROOT / "zox.toml").read_text())
@@ -533,13 +487,3 @@ def test_an_entry_that_names_no_current_notebook_is_kept_when_nothing_is_stale(p
     write(package, "src/conftest.py", "changed\n")
     assert run(package, "check").returncode == 0
     assert entries(package) == ["hash_a", "hash_b", "hash_old"]
-
-
-@pytest.mark.parametrize("decorator", ["@nox.session", '@session(uv_groups=["x"], uv_extras=["cpu"])'])
-@pytest.mark.parametrize("session", cache_inputs.IGNORED_SESSIONS)
-def test_noxfile_digest_ignores_every_listed_session(session: str, decorator: str):
-    text = (
-        f'import nox\n\n\n{decorator}\ndef {session}(session):\n    session.run("a")\n\n\n'
-        '@nox.session\ndef docs(session):\n    session.run("b")\n'
-    )
-    assert cache_inputs.noxfile_digest(text) == cache_inputs.noxfile_digest(text.replace('"a"', '"changed"'))
