@@ -24,8 +24,6 @@ env:
   UV_CACHE_DIR: /tmp/.uv-cache
   FORCE_COLOR: '1'
   PYTHON_VERSION: '3.13'
-  # The task runner. Every job runs it as `uvx zox@$ZOX_VERSION`, so a new release reaches CI only through this line.
-  ZOX_VERSION: '0.2.0'
 
 jobs:
   docs-build:
@@ -63,7 +61,7 @@ jobs:
           restore-keys: intersphinx-inventories-
 
       - name: Build documentation
-        run: uvx zox@$ZOX_VERSION run docs --python $PYTHON_VERSION
+        run: uvx zox run docs --python $PYTHON_VERSION
         env:
           DATAEVAL_NOX_UV_EXTRAS_OVERRIDE: cpu
           LANG: C
@@ -105,7 +103,7 @@ jobs:
           cache-dependency-glob: "uv.lock"
 
       - name: Run doctest
-        run: uvx zox@$ZOX_VERSION run doctest
+        run: uvx zox run doctest
 
   linkcheck:
     name: Check Markdown Links

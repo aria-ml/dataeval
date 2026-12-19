@@ -112,6 +112,20 @@ commands = [
   ["pytest", "-q", "-n", "{cpus}", "--dist", "load", "--maxschedchunk=10", "-m", "not (optional or ffmpeg)"],
 ]
 
+[tasks.latest]  # the newest dependency versions pyproject.toml allows, ignoring uv.lock: catches a release that breaks us
+default = false  # resolves from the network, so it runs on CI's nightly schedule rather than in a bare `zox`
+env_mode = "resolved"
+package = "wheel"
+matrix = { python = ["3.11", "3.12", "3.13", "3.14"] }
+extras = ["cpu"]
+options.workers = { type = "int", default = [{ env = "TEST_WORKERS" }, 4], help = "pytest-xdist workers" }
+cpus = "{opt.workers}"
+env = { OMP_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OPENBLAS_NUM_THREADS = "1", NUMBA_NUM_THREADS = "1" }  # per worker
+commands = [
+  ["uv", "pip", "install", "pytest", "pytest-xdist"],
+  ["pytest", "-q", "-n", "{cpus}", "--dist", "load", "--maxschedchunk=10", "-m", "not (optional or ffmpeg)"],
+]
+
 [tasks.type]
 package = "editable"
 matrix = { python = ["3.11", "3.12", "3.13", "3.14"] }

@@ -48,7 +48,7 @@ docs:
         aria_docs_datasets
       fi
     # The docs task reads DOCS_PYTHON_VERSION and DATAEVAL_NOX_UV_EXTRAS_OVERRIDE from this job's variables.
-    - uvx zox@$ZOX_VERSION run docs ${DOCS_CLEAN:+--clean}
+    - uvx zox run docs ${DOCS_CLEAN:+--clean}
     # Stamp only after a successful build; the manifest travels with the cache
     # to docs-artifacts/<ref>, including when a later build falls back to main.
     # A best-effort build leaves the manifest alone: it keeps describing the tree the cached
@@ -117,7 +117,7 @@ doctest:
     - .zox
     - .rules_main_mr_docs
   script:
-    - uvx zox@$ZOX_VERSION run doctest
+    - uvx zox run doctest
 
 linkchecker:
   stage: docs

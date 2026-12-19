@@ -129,7 +129,6 @@ publish verification:
     - {job: lint, optional: true}
     - {job: test, optional: true}
     - {job: verify, optional: true}
-    - {job: conda, optional: true}
     - {job: typecheck, optional: true}
     - {job: minimum install, optional: true}
     - {job: verify lock, optional: true}
@@ -140,7 +139,7 @@ publish verification:
     - uv pip install requests pyyaml --system
   script:
     - python .gitlab/scripts/collect_ci_jobs.py
-    - uvx zox@$ZOX_VERSION run verify -m python=$PYTHON_VERSION
+    - uvx zox run verify -m python=$PYTHON_VERSION
     - uv run python .gitlab/scripts/push_verification.py
   artifacts:
     paths:

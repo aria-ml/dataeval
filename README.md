@@ -185,7 +185,7 @@ cd dataeval
 ```
 
 > **Contributing rather than just installing?** Use
-> `uvx zox@latest dev` to build a full development environment — tests,
+> `uvx zox dev` to build a full development environment — tests,
 > linting, type checking and docs tooling included. See
 > [Development Setup](https://github.com/aria-ml/dataeval/blob/main/CONTRIBUTING.md#development-setup)
 > for the options it takes.

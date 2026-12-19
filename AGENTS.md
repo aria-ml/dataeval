@@ -128,6 +128,9 @@ supported Python unless you pick one, as in `zox run test -m python=3.14`.
 - `zox run type` runs pyright over the whole project, tests and notebooks included, on every supported Python, and
   fails if public type completeness falls to 90% or below. A clean `pyright src` is not enough.
 - `zox run deps` runs the unit tests on the oldest Python with the lowest direct dependencies, such as polars 1.0.0.
+- `zox run latest` runs the same unit tests on the newest dependency versions `pyproject.toml` allows, ignoring
+  `uv.lock`. It is not in the default set. CI runs it on the nightly schedule, and a failure means a new release broke
+  the library.
 - `zox run lint` runs ruff, codespell and typos. It also reformats files, so check `git status` afterwards.
 - `zox run doctest` runs the docstring examples and the documentation tests in `docs/tests`. `zox run test` does not
   run those.
