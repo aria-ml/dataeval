@@ -104,28 +104,6 @@ stages:
   parallel:
     matrix: *python_versions
 
-.conda:
-  needs: []
-  image: mambaorg/micromamba:2-ubuntu24.04
-  before_script:
-    - eval "$(micromamba shell hook --shell bash)"
-    - micromamba create -f environment.yml -n dataeval python=$PYTHON_VERSION
-    - micromamba activate dataeval
-    - micromamba install pytest pytest-xdist filelock requests
-    - pip install -e . --no-deps
-    - micromamba list
-  variables:
-    SETUPTOOLS_SCM_PRETEND_VERSION: '0.0.0'
-    # environment.yml installs torch through pip. From PyPI that is the CUDA build, about 2.9 GB of
-    # torch, nvidia-* and triton wheels on a CPU runner; the CPU index gives a 210 MB wheel.
-    PIP_INDEX_URL: https://download.pytorch.org/whl/cpu
-    PIP_EXTRA_INDEX_URL: https://pypi.org/simple
-
-.conda_all:
-  extends: .conda
-  parallel:
-    matrix: *python_versions
-
 ### SHARED RULE TEMPLATES ###
 
 # A merge train car runs only quick, deterministic jobs. Its merge request has already passed its own pipeline, which

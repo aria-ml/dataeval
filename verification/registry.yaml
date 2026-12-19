@@ -192,7 +192,7 @@ requirements:
   description: DataEval shall behave consistently on every supported Python version, installer, and hardware configuration.
   criteria:
   - Installs and passes the verification suite on Python 3.11, 3.12, 3.13, and 3.14.
-  - Installs from PyPI with pip and uv, from conda-forge with conda, and from source with pip, uv, and poetry.
+  - Installs from PyPI with pip and uv, and from source with pip, uv, and poetry.
   - Core dependencies resolve at their lowest declared direct versions.
   - Runs with and without CUDA, falling back to CPU automatically.
   - No version-specific deprecation warnings during normal operation.
@@ -318,10 +318,9 @@ test_cases:
     - extras::test_torch_extractors_available
     - extras::test_onnx_extractors_available
     - extras::test_opencv_features_available
-  - do: Review the `conda` and `minimum install` CI jobs for conflicts when installing all extras.
+  - do: Review the `minimum install` CI job for conflicts when installing all extras.
     expect: All extras install without dependency conflicts.
     tests:
-    - 'CI: conda'
     - 'CI: minimum install'
 - id: 2-1
   req: FR-2
@@ -787,10 +786,9 @@ test_cases:
     tests:
     - 'CI: test'
     - 'CI: verify'
-  - do: Review the `conda`, `minimum install`, and `verify lock` CI jobs.
-    expect: conda, lowest-direct, and lock-file installs resolve without conflicts; poetry installs from source.
+  - do: Review the `minimum install` and `verify lock` CI jobs.
+    expect: Lowest-direct and lock-file installs resolve without conflicts; poetry installs from source.
     tests:
-    - 'CI: conda'
     - 'CI: minimum install'
     - 'CI: verify lock'
   - do: Run a core evaluator with CUDA hidden.

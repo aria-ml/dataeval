@@ -74,16 +74,20 @@ test:
       - output/*
       - .zox/logs/*/report.json
 
-conda:
+latest dependencies:
   tags:
     - k8s-medium-cpu
   extends:
-    - .conda_all
-    - .rules_main_mr_code
+    - .zox_all
+  variables:
+    TEST_WORKERS: '2'  # as `test` on this runner
+  # Resolves the newest versions pyproject.toml allows, ignoring uv.lock, so a release of a dependency that breaks the
+  # library shows up here rather than in a user's install. Scheduled only: a new release must not fail unrelated
+  # merge requests, and the registry does not cite this job because a tag pipeline never runs it.
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'schedule' && $CI_COMMIT_BRANCH == 'main'
   script:
-    # No opencv or ffmpeg in this environment; see the `deps` task in zox.toml. The image has no git, and the
-    # repository tooling tests need the source checkout and git, so only the library tests run.
-    - pytest -q -m 'not (optional or ffmpeg or infrastructure)'
+    - uvx zox run latest -m python=$PYTHON_VERSION
 
 verify:
   tags:
