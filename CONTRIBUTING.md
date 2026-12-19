@@ -8,7 +8,7 @@ developers!
 DataEval uses [uv](https://docs.astral.sh/uv/) for environment management and
 [zox](https://zox.sh) as its task runner. `uv` is the only thing you need
 installed up front — it fetches everything else on demand. Install zox once with
-`uv tool install zox`, or run it without installing as `uvx zox@latest`, which is
+`uv tool install zox`, or run it without installing as `uvx zox`, which is
 the form the commands below use for the first step.
 
 ### Bootstrapping an environment
@@ -16,7 +16,7 @@ the form the commands below use for the first step.
 ```bash
 git clone https://github.com/aria-ml/dataeval.git
 cd dataeval
-uvx zox@latest dev
+uvx zox dev
 ```
 
 That builds `.venv` with DataEval and every development dependency. On a terminal
@@ -25,7 +25,7 @@ your answers in `.zox/dev.toml`. Pass them as options to skip the questions, or 
 `--ask` to be asked again:
 
 ```bash
-uvx zox@latest dev --python 3.12 --device cu130
+uvx zox dev --python 3.12 --device cu130
 ```
 
 | Option | Values | Default |
@@ -61,7 +61,7 @@ than fail.
 
 :warning: **Run `zox dev` from outside `.venv`.** It rebuilds `.venv`, so a zox
 installed in `.venv` would be deleted mid-run; zox detects this and refuses to
-start. `uvx zox@latest dev` and a zox installed with `uv tool install zox` both live
+start. `uvx zox dev` and a zox installed with `uv tool install zox` both live
 outside it.
 
 ### Running checks

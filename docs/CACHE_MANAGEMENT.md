@@ -184,7 +184,7 @@ The next CI run will create a fresh cache.
 
 ```bash
 # Build docs first
-uvx zox@latest run docs
+uvx zox run docs
 
 # Push cache for current branch
 ./docs/push-docs-cache.sh
