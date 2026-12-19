@@ -24,6 +24,8 @@ env:
   UV_CACHE_DIR: /tmp/.uv-cache
   FORCE_COLOR: '1'
   PYTHON_VERSION: '3.13'
+  # The task runner. Every job runs it as `uvx zox@$ZOX_VERSION`, so a new release reaches CI only through this line.
+  ZOX_VERSION: '0.2.0'
 
 jobs:
   docs-build:
@@ -50,12 +52,9 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
 
-      - name: Install dependencies
-        run: uv tool install nox --with nox-uv
-
       - name: Cache intersphinx inventories
         # Pre-fetched with retries by docs/fetch-intersphinx-inventories.py (run by
-        # the nox docs session); the build reads them from disk and never fetches
+        # the zox docs task); the build reads them from disk and never fetches
         # over the network. restore-keys gives a stale fallback if conf.py changes.
         uses: actions/cache@v4
         with:
@@ -64,7 +63,7 @@ jobs:
           restore-keys: intersphinx-inventories-
 
       - name: Build documentation
-        run: uvx nox -e docs
+        run: uvx zox@$ZOX_VERSION run docs --python $PYTHON_VERSION
         env:
           DATAEVAL_NOX_UV_EXTRAS_OVERRIDE: cpu
           LANG: C
@@ -105,11 +104,8 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
 
-      - name: Install dependencies
-        run: uv tool install nox --with nox-uv
-
       - name: Run doctest
-        run: uvx nox -e doctest
+        run: uvx zox@$ZOX_VERSION run doctest
 
   linkcheck:
     name: Check Markdown Links
