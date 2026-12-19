@@ -6,6 +6,8 @@ variables:
   UV_LINK_MODE: copy
   UV_IMAGE: ghcr.io/astral-sh/uv
   UV_BASE_LAYER: bookworm
+  # The task runner. Every job runs it as `uvx zox@$ZOX_VERSION`, so a new release reaches CI only through this line.
+  ZOX_VERSION: '0.2.0'
   # Kept in the checkout so the test job can persist it via `cache:`. The test
   # suite warms it; see tests/fixtures/numba_cache.py.
   NUMBA_CACHE_DIR: .numba-cache
@@ -79,11 +81,9 @@ stages:
 
 ### SHARED JOB TEMPLATES ###
 
-.nox:
+.zox:
   needs: []
   image: $UV_IMAGE:python$PYTHON_VERSION-$UV_BASE_LAYER
-  before_script:
-    - uv tool install nox --with nox-uv
   cache:
     - key:
         files:
@@ -92,11 +92,17 @@ stages:
         - $UV_CACHE_DIR
   after_script:
     - uv cache prune --ci
+  # The run's report: every task's outcome, timings and environment id. The directory's name changes with each run.
+  # A job that sets its own `artifacts:paths` lists this path again, since `extends` replaces a list.
+  artifacts:
+    when: always
+    paths:
+      - .zox/logs/*/report.json
   variables:
     PYTHON_VERSION: $PYTHON_LATEST_SUPPORTED_VERSION
 
-.nox_all:
-  extends: .nox
+.zox_all:
+  extends: .zox
   parallel:
     matrix: *python_versions
 
@@ -165,8 +171,8 @@ stages:
 
 # The type check reads everything [tool.pyright] includes in pyproject.toml: the library, the tests,
 # verification, the documentation tests and the notebooks. Only .py files are listed for the last three, since the
-# notebooks' .ipynb files are not committed and pyright reads nothing else there. The type session itself is in
-# noxfile.py.
+# notebooks' .ipynb files are not committed and pyright reads nothing else there. The type task itself is in
+# zox.toml, and its completeness gate is scripts/type_completeness.py.
 .rules_main_mr_types:
   rules:
     - if: $PUBLISH_VERIFICATION
@@ -185,7 +191,8 @@ stages:
           - docs/tests/**/*.py
           - docs/source/notebooks/**/*.py
           - pyproject.toml
-          - noxfile.py
+          - zox.toml
+          - scripts/type_completeness.py
           - uv.lock
 
 .rules_main_mr_deps:
@@ -202,6 +209,8 @@ stages:
         paths:
           - pyproject.toml
           - uv.lock
+          - zox.toml
+          - scripts/export_dependencies.py
 
 .rules_main_mr_docs:
   rules:
@@ -213,7 +222,7 @@ stages:
     # the moving `latest-known-good`, keep the cached build below.
     - if: $CI_COMMIT_TAG =~ /^v\d+/
       variables:
-        DOCS_CLEAN: '-- clean'
+        DOCS_CLEAN: 'true'
     - if: $CI_COMMIT_TAG
     # Keep the scheduled clean rebuild for changes outside the repository
     # (datasets, model downloads, etc.). Every other build except a merge request pipeline validates
@@ -221,7 +230,7 @@ stages:
     # notebooks that need it. A merge request pipeline is best effort; see the docs job.
     - if: $CI_PIPELINE_SOURCE == 'schedule' && $CI_COMMIT_BRANCH == 'main'
       variables:
-        DOCS_CLEAN: '-- clean'
+        DOCS_CLEAN: 'true'
     - if: $CI_COMMIT_BRANCH == 'main'
     - if: $CI_COMMIT_BRANCH =~ $RELEASE_BRANCH_PATTERN
     # These paths only start the job. docs/notebook_cache_inputs.py decides inside the job which
@@ -233,7 +242,7 @@ stages:
           - docs/**/*
           - uv.lock
           - pyproject.toml
-          - noxfile.py
+          - zox.toml
           - .cuda-version
           - .gitlab-ci.yml
           - .gitlab/ci/base.yml

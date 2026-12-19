@@ -160,7 +160,7 @@ def main() -> None:
     base = load_metarepo_config()
     generated = collect_generated(base)
     if not generated:
-        print(f"No generated artifacts under {OUTPUT_DIR} — run `nox -s verify` first.")
+        print(f"No generated artifacts under {OUTPUT_DIR} — run `zox run verify` first.")
         return
 
     repo = MetaRepo()

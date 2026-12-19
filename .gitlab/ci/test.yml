@@ -2,36 +2,37 @@
 
 lint:
   extends:
-    - .nox
+    - .zox
   rules:
     - if: $CI_MERGE_REQUEST_EVENT_TYPE == 'merge_train'
     - !reference [.rules_main_mr, rules]
   script:
-    - uvx nox -e lint
+    - uvx zox@$ZOX_VERSION run lint
 
 minimum install:
   tags:
     - k8s-medium-cpu
   extends:
-    - .nox
+    - .zox
     - .rules_main_mr_code
   variables:
     PYTHON_VERSION: '3.11'
+    TEST_WORKERS: '2'  # as `test` on this runner
   script:
-    - uvx nox -e deps
+    - uvx zox@$ZOX_VERSION run deps
 
 typecheck:
   tags:
     - k8s-medium-cpu
   extends:
-    - .nox_all
+    - .zox_all
   rules:
     # A merge train car checks the latest Python only; see .rules_not_on_train.
     - if: $CI_MERGE_REQUEST_EVENT_TYPE == 'merge_train' && $PYTHON_VERSION != $PYTHON_LATEST_SUPPORTED_VERSION
       when: never
     - !reference [.rules_main_mr_types, rules]
   script:
-    - uvx nox -e type
+    - uvx zox@$ZOX_VERSION run type -m python=$PYTHON_VERSION
 
 test:
   tags:
@@ -39,7 +40,7 @@ test:
   variables:
     TEST_WORKERS: '2'
   extends:
-    - .nox_all
+    - .zox_all
   rules:
     # A merge train car tests the latest Python only, without coverage, since the coverage job does not run there;
     # see .rules_not_on_train. The other versions fall through to its skip rule.
@@ -51,11 +52,10 @@ test:
     # The comprehensive lane runs the ffmpeg-marked tests, which build their synthetic
     # clips with ffmpeg/ffprobe (see tests/fixtures/videos.py).
     - apt-get update -qq && apt-get install -qq -y --no-install-recommends ffmpeg > /dev/null
-    - uv tool install nox --with nox-uv
   script:
-    - uvx nox -e test -- $TEST_ARGS
+    - uvx zox@$ZOX_VERSION run test -m python=$PYTHON_VERSION -- $TEST_ARGS
   cache:
-    # `extends` replaces list values, so the uv cache from .nox is repeated here.
+    # `extends` replaces list values, so the uv cache from .zox is repeated here.
     - key:
         files:
           - uv.lock
@@ -72,6 +72,7 @@ test:
       junit: output/junit.*.xml
     paths:
       - output/*
+      - .zox/logs/*/report.json
 
 conda:
   tags:
@@ -80,7 +81,7 @@ conda:
     - .conda_all
     - .rules_main_mr_code
   script:
-    # No opencv or ffmpeg in this environment; see the `deps` session in noxfile.py. The image has no git, and the
+    # No opencv or ffmpeg in this environment; see the `deps` task in zox.toml. The image has no git, and the
     # repository tooling tests need the source checkout and git, so only the library tests run.
     - pytest -q -m 'not (optional or ffmpeg or infrastructure)'
 
@@ -88,21 +89,22 @@ verify:
   tags:
     - k8s-medium-cpu
   extends:
-    - .nox_all
+    - .zox_all
     - .rules_main_mr
   variables:
     SETUPTOOLS_SCM_PRETEND_VERSION: '0.0.0'
   script:
-    - uvx nox -e verify
+    - uvx zox@$ZOX_VERSION run verify -m python=$PYTHON_VERSION
   artifacts:
     reports:
       junit: output/verify.*.xml
     paths:
       - output/verification_report.json
+      - .zox/logs/*/report.json
 
 verify lock:
   extends:
-    - .nox
+    - .zox
     - .rules_main_mr_deps
   script:
-    - uvx nox -e check
+    - uvx zox@$ZOX_VERSION run check

@@ -94,7 +94,7 @@ include:
     inputs:
       package_name: "${PACKAGE_NAME}"
       package_manager: uv
-      # Mirrors the `type` nox session so pyright sees the same environment.
+      # Mirrors the `type` task in zox.toml so pyright sees the same environment.
       install_options: --no-default-groups --group type --extra cpu --extra onnx --extra opencv --extra ontology
       components_branch: uv-support
       full_execution_on_commit: true
